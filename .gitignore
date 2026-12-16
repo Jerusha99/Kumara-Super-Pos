@@ -1,0 +1,25 @@
+# Flutter and Dart generated files (applies to both POS projects)
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# IDE and operating system files
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+
+# Local environment and logs
+*.log
+android/local.properties
+ios/Flutter/.last_build_id
+
+# Windows Flutter build intermediates
+windows/flutter/ephemeral/
