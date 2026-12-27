@@ -261,29 +261,10 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
     final body = _buildBody();
     if (widget.embedded) return body;
     return Scaffold(
-      appBar: _buildAppBar(),
+      backgroundColor: context.appColors.canvas,
       body: body,
     );
   }
-
-  PreferredSizeWidget _buildAppBar() => AppBar(
-        title: const Text('Bill History'),
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
-            ),
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: _loadSales,
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
-          ),
-        ],
-      );
 
   Widget _buildBody() {
     final colors = context.appColors;
@@ -293,14 +274,22 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!widget.embedded) ...[
-              const DashboardHeroPanel(
+              DashboardHeroPanel(
+                eyebrow: 'Sales History',
                 title: 'Bill History & Daily Totals',
                 subtitle:
                     'Browse past bills, track daily revenue, and reprint any bill',
-                icon: Icons.receipt_long,
-                colors: [Color(0xFF2E7D32), Color(0xFF66BB6A)],
+                icon: Icons.receipt_long_rounded,
+                badge: 'Bills',
+                actions: [
+                  HeroPrimaryButton(
+                    icon: Icons.refresh_rounded,
+                    label: 'Refresh Bills',
+                    onPressed: _loadSales,
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
             ],
               // Daily total strip
               GroceryCard(

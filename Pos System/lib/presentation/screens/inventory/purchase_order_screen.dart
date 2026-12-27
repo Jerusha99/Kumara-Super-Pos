@@ -60,45 +60,36 @@ class _PurchaseOrderScreenState extends State<PurchaseOrderScreen>
     final symbol = settings.currencySymbol;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Restock & Purchase Orders'),
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
-            ),
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              context.read<PurchaseOrderProvider>().loadOrders();
-              context.read<ProductProvider>().loadProducts();
-            },
-          ),
-          IconButton(
-            tooltip: 'New Purchase Order',
-            icon: const Icon(Icons.add_shopping_cart),
-            onPressed: () => _openNewOrderDialog(),
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
+      backgroundColor: colors.canvas,
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const DashboardHeroPanel(
-              title: 'Restock Center',
-              subtitle: 'Reorder low stock, create purchase orders, receive deliveries',
-              icon: Icons.local_shipping,
-              colors: [Color(0xFF23074D), Color(0xFF6D0EFF)],
+            DashboardHeroPanel(
+              eyebrow: 'Restock & Purchasing',
+              title: 'Purchase Orders',
+              subtitle:
+                  'Reorder low stock, create purchase orders, and receive deliveries',
+              icon: Icons.local_shipping_outlined,
+              badge: 'Orders',
+              actions: [
+                HeroPrimaryButton(
+                  icon: Icons.add_shopping_cart_rounded,
+                  label: 'New Purchase Order',
+                  onPressed: () => _openNewOrderDialog(),
+                ),
+                HeroOutlinedButton(
+                  icon: Icons.refresh_rounded,
+                  label: 'Refresh',
+                  onPressed: () {
+                    context.read<PurchaseOrderProvider>().loadOrders();
+                    context.read<ProductProvider>().loadProducts();
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(

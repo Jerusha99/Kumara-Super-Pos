@@ -3702,16 +3702,12 @@ class _PosScreenState extends State<PosScreen> {
               ),
             ),
           ),
-          // ── Cart Items (scrollable list only) ──────────
+          // ── Cart Items (scrollable list fills remaining space) ──
           Expanded(
-            flex: 3,
             child: _buildCartItems(),
           ),
-          // ── Payment Panel (fixed, never scrolls) ───────
-          Expanded(
-            flex: 4,
-            child: _buildPaymentSection(),
-          ),
+          // ── Payment Panel (sized cleanly so Discount & Payment never clip) ──
+          _buildPaymentSection(),
         ],
       ),
     );
@@ -4080,140 +4076,156 @@ class _PosScreenState extends State<PosScreen> {
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
+        border: Border(top: BorderSide(color: colors.border)),
         boxShadow: [
           BoxShadow(
             color: colors.shadow,
             offset: const Offset(0, -4),
-            blurRadius: 10,
+            blurRadius: 12,
           ),
         ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: SingleChildScrollView(
-              physics: const ClampingScrollPhysics(),
-              padding: EdgeInsets.all(responsive.paddingMedium),
-              child: Consumer<SettingsProvider>(
-                builder: (context, settingsProvider, _) {
-                  final currency = settingsProvider.settings.currencySymbol;
-                  return Consumer<SalesProvider>(
-                    builder: (context, salesProvider, _) => Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // ── Customer (optional, compact) ──────────
-                        Consumer<CustomerProvider>(
-                          builder: (context, custProv, _) {
-                            return DropdownButtonFormField<String>(
-                              initialValue: _selectedCustomerId,
-                              isDense: true,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: 'Customer (optional)',
-                                prefixIcon: const Icon(Icons.person, size: 20),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 10,
-                                ),
-                              ),
-                              items: [
-                                for (final c in custProv.customers)
-                                  DropdownMenuItem(
-                                    value: c.id,
-                                    child: Text('${c.name}  (${c.phone})'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+            child: Consumer<SettingsProvider>(
+              builder: (context, settingsProvider, _) {
+                final currency = settingsProvider.settings.currencySymbol;
+                return Consumer<SalesProvider>(
+                  builder: (context, salesProvider, _) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // ── Customer + Discount on one crisp compact row ──
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Consumer<CustomerProvider>(
+                              builder: (context, custProv, _) {
+                                return DropdownButtonFormField<String>(
+                                  initialValue: _selectedCustomerId,
+                                  isDense: true,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Customer',
+                                    prefixIcon: Icon(
+                                      Icons.person_outline_rounded,
+                                      size: 18,
+                                    ),
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
                                   ),
-                              ],
-                              onChanged: (id) {
-                                setState(() {
-                                  _selectedCustomerId = id;
-                                });
+                                  items: [
+                                    for (final c in custProv.customers)
+                                      DropdownMenuItem(
+                                        value: c.id,
+                                        child: Text(
+                                          c.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                  ],
+                                  onChanged: (id) {
+                                    setState(() {
+                                      _selectedCustomerId = id;
+                                    });
+                                  },
+                                );
                               },
-                            );
-                          },
-                        ),
-                        SizedBox(height: responsive.paddingXSmall),
-                        // ── Discount (exact % or exact Rs) ─────────
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: salesProvider.cartItems.isEmpty
-                                    ? null
-                                    : _showDiscountDialog,
-                                icon: const Icon(Icons.percent, size: 18),
-                                label: Text(
-                                  salesProvider.totalDiscount > 0
-                                      ? 'Discount: $currency ${salesProvider.totalDiscount.toStringAsFixed(2)}'
-                                      : 'Add Discount',
-                                  overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            flex: 2,
+                            child: OutlinedButton.icon(
+                              onPressed: salesProvider.cartItems.isEmpty
+                                  ? null
+                                  : _showDiscountDialog,
+                              icon: const Icon(Icons.percent_rounded, size: 16),
+                              label: Text(
+                                salesProvider.totalDiscount > 0
+                                    ? '-$currency ${salesProvider.totalDiscount.toStringAsFixed(0)}'
+                                    : 'Discount',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: colors.onPrimarySoft,
+                                backgroundColor:
+                                    salesProvider.totalDiscount > 0
+                                        ? colors.primarySoft
+                                        : colors.surfaceMuted,
+                                side: BorderSide(
+                                  color: salesProvider.totalDiscount > 0
+                                      ? colors.primary
+                                      : colors.border,
                                 ),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: colors.primary,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 11,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
                             ),
-                            if (salesProvider.totalDiscount > 0)
-                              IconButton(
-                                tooltip: 'Remove discount',
-                                icon: const Icon(Icons.close, size: 18),
-                                color: colors.danger,
-                                onPressed: () => context
-                                    .read<SalesProvider>()
-                                    .setGlobalDiscount(0),
+                          ),
+                          if (salesProvider.totalDiscount > 0)
+                            IconButton(
+                              tooltip: 'Remove discount',
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints.tightFor(
+                                width: 32,
+                                height: 32,
+                              ),
+                              padding: EdgeInsets.zero,
+                              icon: const Icon(Icons.close_rounded, size: 17),
+                              color: colors.danger,
+                              onPressed: () => context
+                                  .read<SalesProvider>()
+                                  .setGlobalDiscount(0),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      // ── Payment Method (always clearly visible) ──
+                      Consumer<PaymentProvider>(
+                        builder: (context, paymentProvider, _) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            PaymentMethodSelector(
+                              selectedMethod:
+                                  paymentProvider.selectedPaymentMethod,
+                              onMethodSelected: (method) {
+                                paymentProvider.setPaymentMethod(method);
+                                setState(() {});
+                              },
+                              enabledMethods:
+                                  paymentProvider.enabledPaymentMethods,
+                            ),
+                            if (paymentProvider.selectedPaymentMethod !=
+                                PaymentMethod.cash)
+                              PaymentMethodDetailsForm(
+                                paymentMethod:
+                                    paymentProvider.selectedPaymentMethod,
+                                onDetailsChanged: (details) {
+                                  paymentProvider.setPaymentDetails(details);
+                                },
                               ),
                           ],
                         ),
-                        SizedBox(height: responsive.paddingXSmall),
-                        // ── Payment Method ─────────────────────────
-                        if (salesProvider.totalDiscount != 0)
-                          Padding(
-                            padding: EdgeInsets.only(
-                                bottom: responsive.paddingXSmall),
-                            child: Text(
-                              'Subtotal $currency ${salesProvider.subtotal.toStringAsFixed(2)}'
-                              '   ·   Discount -$currency '
-                              '${salesProvider.totalDiscount.toStringAsFixed(2)}',
-                              style: TextStyle(
-                                fontSize: responsive.bodyTiny,
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        Consumer<PaymentProvider>(
-                          builder: (context, paymentProvider, _) => Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              PaymentMethodSelector(
-                                selectedMethod:
-                                    paymentProvider.selectedPaymentMethod,
-                                onMethodSelected: (method) {
-                                  paymentProvider.setPaymentMethod(method);
-                                  setState(() {});
-                                },
-                                enabledMethods:
-                                    paymentProvider.enabledPaymentMethods,
-                              ),
-                              if (paymentProvider.selectedPaymentMethod !=
-                                  PaymentMethod.cash)
-                                PaymentMethodDetailsForm(
-                                  paymentMethod:
-                                      paymentProvider.selectedPaymentMethod,
-                                  onDetailsChanged: (details) {
-                                    paymentProvider.setPaymentDetails(details);
-                                  },
-                                ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: responsive.paddingXSmall),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
           _buildPaymentFooter(responsive),
@@ -4243,7 +4255,7 @@ class _PosScreenState extends State<PosScreen> {
         final currency = settingsProvider.settings.currencySymbol;
 
         return Container(
-          padding: EdgeInsets.all(responsive.paddingMedium),
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
           decoration: BoxDecoration(
             color: colors.surface,
             border: Border(top: BorderSide(color: colors.border)),
@@ -4365,9 +4377,9 @@ class _PosScreenState extends State<PosScreen> {
                     ],
                   ),
                 ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               SizedBox(
-                height: 48,
+                height: 44,
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: colors.primary,
@@ -4384,13 +4396,13 @@ class _PosScreenState extends State<PosScreen> {
                   label: Text(
                     'Complete Sale  ·  $currency ${total.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(

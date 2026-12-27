@@ -11,6 +11,7 @@ import 'package:window_manager/window_manager.dart';
 import 'data/database/database_service.dart';
 import 'data/services/backup_service.dart';
 import 'data/services/supabase_sync_service.dart';
+import 'core/utils/app_paths.dart';
 import 'core/utils/preferences_recovery.dart';
 import 'core/utils/startup_log.dart';
 import 'presentation/providers/auth_provider.dart';
@@ -73,7 +74,15 @@ void main(List<String> args) async {
   // It deliberately stays below the customer-display branch: that window boots
   // a second engine in the same process, and letting it call begin() here
   // truncated the main window's log moments after login.
+  // Ensure the unified portable folder tree (`POS_Data/database`, `images`,
+  // `backups`, `logs`) exists beside the installed Windows executable.
+  AppPaths.initialize();
+
   StartupLog.begin();
+  StartupLog.info(
+    'storage root: ${AppPaths.dataRoot.path} '
+    '(portable: ${AppPaths.isPortable})',
+  );
 
   // Initialize sqflite for Windows
   sqfliteFfiInit();

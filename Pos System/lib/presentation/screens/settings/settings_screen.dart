@@ -85,7 +85,10 @@ String _readExeFileVersion() {
 }
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.initialPane = 0});
+
+  /// Pane to display first (e.g. `2` for Network / PC connection).
+  final int initialPane;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -155,9 +158,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedPane = widget.initialPane;
     _initializeControllers();
     _loadPrinters();
     _loadBackupReadiness();
+  }
+
+  @override
+  void didUpdateWidget(covariant SettingsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialPane != oldWidget.initialPane) {
+      setState(() => _selectedPane = widget.initialPane);
+    }
   }
 
   void _initializeControllers() {

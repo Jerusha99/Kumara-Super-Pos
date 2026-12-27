@@ -31,28 +31,19 @@ class _BatchManagementScreenState extends State<BatchManagementScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(
-        title: const Text('Batch Management'),
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
-            ),
-          ),
-        ),
-      ),
+      backgroundColor: context.appColors.canvas,
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             const DashboardHeroPanel(
-              title: 'Batch Operations',
+              eyebrow: 'Inventory',
+              title: 'Batch Management',
               subtitle: 'Manage lots, expiries, and supplier-linked stock',
-              icon: Icons.view_agenda,
-              colors: [Color(0xFF4568DC), Color(0xFFB06AB3)],
+              icon: Icons.layers_outlined,
+              badge: 'Batches',
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Expanded(
               child: _selectedProduct == null
                   ? _buildProductSelection(context)

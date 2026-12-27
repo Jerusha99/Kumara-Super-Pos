@@ -642,55 +642,19 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Backup Management'),
-        elevation: 0,
-      ),
+      backgroundColor: context.appColors.canvas,
       body: content,
     );
   }
 
   Widget _buildBackupHero() {
-    final colors = context.appColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            colors.primary,
-            colors.primaryPressed.withOpacity(0.86),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: colors.primary.withOpacity(0.2),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Backup Center',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: 6),
-          Text(
-            'Manage local backup snapshots, storage footprint, and restore points.',
-            style: TextStyle(color: Colors.white70, fontSize: 13),
-          ),
-        ],
-      ),
+    return const DashboardHeroPanel(
+      eyebrow: 'System & Recovery',
+      title: 'Backup Center',
+      subtitle:
+          'Local snapshots beside the app, text backups for Supabase, and photo backups for Google Drive.',
+      icon: Icons.cloud_done_outlined,
+      badge: 'Backup',
     );
   }
 }

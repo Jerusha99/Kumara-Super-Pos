@@ -35,52 +35,34 @@ class _SupplierScreenState extends State<SupplierScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(
-        title: const Text('Supplier Management'),
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
-            ),
-          ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Center(
-              child: Row(
-                children: [
-                  const Text('Show Inactive'),
-                  const SizedBox(width: 8),
-                  Switch(
-                    value: _showInactive,
-                    onChanged: (value) {
-                      setState(() {
-                        _showInactive = value;
-                      });
-                      context
-                          .read<SupplierProvider>()
-                          .loadSuppliers(includeInactive: value);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: context.appColors.canvas,
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            const DashboardHeroPanel(
+            DashboardHeroPanel(
+              eyebrow: 'Sales & Purchasing',
               title: 'Supplier Network',
               subtitle: 'Manage contacts, credit terms, and partner status',
-              icon: Icons.business,
-              colors: [Color(0xFF4776E6), Color(0xFF8E54E9)],
+              icon: Icons.storefront_outlined,
+              badge: 'Suppliers',
+              actions: [
+                HeroOutlinedButton(
+                  icon: _showInactive
+                      ? Icons.visibility_rounded
+                      : Icons.visibility_off_outlined,
+                  label: _showInactive ? 'Showing Inactive' : 'Show Inactive',
+                  onPressed: () {
+                    final next = !_showInactive;
+                    setState(() => _showInactive = next);
+                    context
+                        .read<SupplierProvider>()
+                        .loadSuppliers(includeInactive: next);
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Expanded(
               child: Consumer<SupplierProvider>(
                 builder: (context, supplierProvider, _) {

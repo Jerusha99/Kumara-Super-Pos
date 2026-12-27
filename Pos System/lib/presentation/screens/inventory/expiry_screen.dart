@@ -98,34 +98,24 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Expiry'),
-        elevation: 0,
-        actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
-            ),
-          ),
-        ),
-      ),
+      backgroundColor: context.appColors.canvas,
       body: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           children: [
-            const DashboardHeroPanel(
-              title: 'Expiry tracker',
-              subtitle:
-                  'Every batch close to expiring - soonest first, live',
-              icon: Icons.event_busy,
-              colors: [Color(0xFFB24592), Color(0xFFF15F79)],
+            DashboardHeroPanel(
+              eyebrow: 'Inventory',
+              title: 'Expiry Tracker',
+              subtitle: 'Every batch close to expiring — soonest first, live',
+              icon: Icons.event_busy_outlined,
+              badge: 'Expiry',
+              actions: [
+                HeroPrimaryButton(
+                  icon: Icons.refresh_rounded,
+                  label: 'Refresh',
+                  onPressed: _loading ? null : _load,
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.md),
             _buildSummary(expired.length, soon7.length, soon30.length),

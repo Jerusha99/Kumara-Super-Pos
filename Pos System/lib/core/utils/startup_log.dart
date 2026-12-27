@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'app_paths.dart';
+
 /// A tiny startup log, written beside the app's data on every launch.
 ///
 /// The shop's client PC could not open the app at all and the window never
@@ -15,13 +17,9 @@ class StartupLog {
   static File? _file;
   static bool _ready = false;
 
-  /// Where the log lives. `%LOCALAPPDATA%\NewShopPOS\startup.log`, the
-  /// same folder the database uses, so it is easy to find and easy to send.
-  static File get _defaultFile {
-    final base = Platform.environment['LOCALAPPDATA'] ??
-        Directory.systemTemp.path;
-    return File('$base\\NewShopPOS\\startup.log');
-  }
+  /// Where the log lives: `<InstallDir>/POS_Data/logs/startup.log`, beside the
+  /// installed app and its database.
+  static File get _defaultFile => File(AppPaths.startupLogPath);
 
   /// Starts a fresh log. Called as the very first thing in `main`, so it also
   /// proves the Dart side of the app actually began to run.

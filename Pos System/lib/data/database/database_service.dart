@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/utils/app_paths.dart';
 import '../../core/utils/password_hasher.dart';
 import '../models/activity_log.dart';
 import '../models/cart_item.dart';
@@ -196,13 +197,10 @@ class DatabaseService {
   }
 
   Future<String> getDatabasePath() async {
-    // Use a stable location that does not depend on the working directory.
-    // The old behaviour put the database under "<cwd>/.dart_tool/..." which
-    // produced a DIFFERENT database depending on whether the app was launched
-    // via "flutter run" or the built .exe (causing missing data and broken
-    // logins when the copies diverged).
-    final stablePath =
-        join(_stableDataDirectory().path, 'new_shop_pos.db');
+    // Store the database inside `POS_Data/database/` in the same folder as the
+    // installed executable (with automatic fallback only if read-only).
+    AppPaths.initialize();
+    final stablePath = AppPaths.databasePath;
 
     final stableFile = File(stablePath);
     if (!stableFile.existsSync()) {
@@ -228,16 +226,8 @@ class DatabaseService {
   }
 
   /// Location where plain .db snapshots of the live database are kept.
-  /// These are what get pushed to GitHub and uploaded to Google Drive.
-  Directory snapshotsDirectory() {
-    final dir = Directory(join(_stableDataDirectory().path, 'backups'));
-    try {
-      if (!dir.existsSync()) {
-        dir.createSync(recursive: true);
-      }
-    } catch (_) {}
-    return dir;
-  }
+  /// Stored inside `POS_Data/database/snapshots/` beside the app.
+  Directory snapshotsDirectory() => AppPaths.snapshotsDir;
 
   /// Plain copy of the live database, saved so every change is kept on the
   /// local machine immediately. Returns the snapshot path or null on failure.
@@ -295,19 +285,7 @@ class DatabaseService {
     } catch (_) {}
   }
 
-  Directory _stableDataDirectory() {
-    final localAppData = Platform.environment['LOCALAPPDATA']?.trim();
-    final base = (localAppData == null || localAppData.isEmpty)
-        ? Directory.systemTemp.path
-        : localAppData;
-    final dir = Directory(join(base, 'NewShopPOS'));
-    try {
-      if (!dir.existsSync()) {
-        dir.createSync(recursive: true);
-      }
-    } catch (_) {}
-    return dir;
-  }
+  Directory _stableDataDirectory() => AppPaths.dataRoot;
 
   /// Legacy locations used by older builds (database lived next to the
   /// executable / cwd). Largest file wins so the copy with the most data is

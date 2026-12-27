@@ -60,60 +60,41 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final colors = context.appColors;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Inventory Management'),
-        elevation: 2,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                colors.primary,
-                colors.primaryPressed,
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          Tooltip(
-            message: 'Stock Health & Value',
-            child: IconButton(
-              icon: const Icon(Icons.insights),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const StockHealthScreen(),
-                ),
-              ),
-            ),
-          ),
-          if (!widget.readOnly) ...[
-            Tooltip(
-              message: 'Manage Categories',
-              child: IconButton(
-                icon: const Icon(Icons.category),
-                onPressed: _showManageCategoriesDialog,
-              ),
-            ),
-            Tooltip(
-              message: 'Add Product',
-              child: IconButton(
-                icon: const Icon(Icons.add_shopping_cart),
-                onPressed: _showAddProductDialog,
-              ),
-            ),
-          ],
-          const SizedBox(width: 16),
-        ],
-      ),
+      backgroundColor: colors.canvas,
       body: Padding(
         padding: EdgeInsets.all(responsive.paddingMedium),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const DashboardHeroPanel(
+            DashboardHeroPanel(
+              eyebrow: widget.readOnly ? 'View Only' : 'Inventory',
               title: 'Inventory Control Center',
               subtitle: 'Track stock levels, categories, and product lifecycle',
-              icon: Icons.inventory_2,
-              colors: [Color(0xFF11998E), Color(0xFF38EF7D)],
+              icon: Icons.inventory_2_outlined,
+              badge: widget.readOnly ? 'Read Only' : 'Stock',
+              actions: [
+                if (!widget.readOnly)
+                  HeroPrimaryButton(
+                    icon: Icons.add_shopping_cart_rounded,
+                    label: 'Add Product',
+                    onPressed: _showAddProductDialog,
+                  ),
+                if (!widget.readOnly)
+                  HeroOutlinedButton(
+                    icon: Icons.category_outlined,
+                    label: 'Categories',
+                    onPressed: _showManageCategoriesDialog,
+                  ),
+                HeroOutlinedButton(
+                  icon: Icons.insights_rounded,
+                  label: 'Stock Health',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const StockHealthScreen(),
+                    ),
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: responsive.paddingMedium),
             // Header with action buttons

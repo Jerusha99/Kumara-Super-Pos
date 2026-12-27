@@ -89,24 +89,7 @@ class _RefundReturnScreenState extends State<RefundReturnScreen> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-        appBar: AppBar(
-          title: const Text('Refund & Return Management'),
-          elevation: 0,
-          flexibleSpace: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
-              ),
-            ),
-          ),
-          actions: [
-            IconButton(
-              onPressed: _refreshData,
-              icon: const Icon(Icons.refresh),
-              tooltip: 'Refresh',
-            ),
-          ],
-        ),
+        backgroundColor: colors.canvas,
         body: Padding(
           padding: const EdgeInsets.all(16),
           child: Consumer<AuthProvider>(
@@ -118,16 +101,24 @@ class _RefundReturnScreenState extends State<RefundReturnScreen> {
                 child: Column(
                   children: [
                     DashboardHeroPanel(
+                      eyebrow: 'Sales',
                       title: isCashier
                           ? 'Refund Request Desk'
                           : 'Refund Control Desk',
                       subtitle: isCashier
                           ? 'Create return requests and track their status'
                           : 'Review queue, approve requests, and create returns',
-                      icon: Icons.assignment_return,
-                      colors: const [Color(0xFFCB2D3E), Color(0xFFEF473A)],
+                      icon: Icons.replay_circle_filled_outlined,
+                      badge: 'Refunds',
+                      actions: [
+                        HeroPrimaryButton(
+                          icon: Icons.refresh_rounded,
+                          label: 'Refresh',
+                          onPressed: _refreshData,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Container(
                       decoration: BoxDecoration(
                         color: colors.surface,

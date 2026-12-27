@@ -13,6 +13,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../core/utils/secure_storage.dart';
 import '../../core/utils/startup_log.dart';
+import '../../core/utils/app_paths.dart';
 import '../database/database_service.dart';
 import '../models/shop_settings.dart';
 
@@ -491,16 +492,9 @@ class BackupService {
     }
   }
 
-  /// The temporary folder every transaction is copied into.
+  /// The local backup folder inside `<InstallDir>/POS_Data/backups/`.
   Future<Directory> tempSnapshotDirectory() async {
-    Directory? base;
-    try {
-      base = await getTemporaryDirectory();
-    } catch (_) {}
-    if (base == null || !_writable(base.path)) {
-      base = DatabaseService().snapshotsDirectory();
-    }
-    final dir = Directory(p.join(base.path, 'NewShopPOS_Backups'));
+    final dir = AppPaths.backupsDir;
     try {
       if (!await dir.exists()) await dir.create(recursive: true);
     } catch (_) {

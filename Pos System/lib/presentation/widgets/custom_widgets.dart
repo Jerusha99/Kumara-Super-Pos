@@ -538,65 +538,256 @@ class DashboardHeroPanel extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
-    required this.colors,
+    this.colors = const [],
+    this.badge,
+    this.eyebrow,
+    this.actions,
+    this.leading,
     super.key,
   });
 
   final String title;
   final String subtitle;
   final IconData icon;
+
+  /// Kept for backward compatibility with existing call sites; the banner now
+  /// always renders in the unified emerald design from the Cashier Dashboard.
   final List<Color> colors;
+
+  /// Optional translucent pill badge on the top right (e.g. "BILLS", "ADMIN").
+  final String? badge;
+
+  /// Optional small caption line above the title.
+  final String? eyebrow;
+
+  /// Optional action buttons displayed cleanly below the title row inside the
+  /// hero banner (replacing old-fashioned green AppBars).
+  final List<Widget>? actions;
+
+  /// Optional leading widget (e.g. a back button on pushed routes).
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
+    final hasActions = actions != null && actions!.isNotEmpty;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: appColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: appColors.border),
-        boxShadow: appColors.cardShadow,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: appColors.primarySoft,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: appColors.onPrimarySoft, size: 22),
+        color: appColors.primary,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: appColors.primary.withValues(alpha: 0.24),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
           ),
-          const SizedBox(width: 14),
-          Expanded(
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Subtle decorative translucent circles matching the dashboard hero.
+          Positioned(
+            right: -46,
+            top: -58,
+            child: IgnorePointer(
+              child: Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: -40,
+            bottom: -74,
+            child: IgnorePointer(
+              child: Container(
+                width: 165,
+                height: 165,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.05),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              18,
+              20,
+              hasActions ? 18 : 18,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: appColors.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
-                  ),
+                Row(
+                  children: [
+                    if (leading != null) ...[
+                      leading!,
+                      const SizedBox(width: 10),
+                    ],
+                    Container(
+                      width: 54,
+                      height: 54,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: appColors.surface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        icon,
+                        color: appColors.primary,
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (eyebrow != null && eyebrow!.trim().isNotEmpty) ...[
+                            Text(
+                              eyebrow!,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                          ],
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.88),
+                              fontSize: 12.5,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (badge != null && badge!.trim().isNotEmpty) ...[
+                      const SizedBox(width: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          badge!.toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    color: appColors.textSecondary,
-                    fontSize: 12.5,
+                if (hasActions) ...[
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: actions!,
                   ),
-                ),
+                ],
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Primary white pill action button for inside a [DashboardHeroPanel].
+class HeroPrimaryButton extends StatelessWidget {
+  const HeroPrimaryButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return ElevatedButton.icon(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: colors.surface,
+        foregroundColor: colors.primary,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      icon: Icon(icon, size: 18),
+      label: Text(label),
+    );
+  }
+}
+
+/// Secondary outlined pill button for inside a [DashboardHeroPanel].
+class HeroOutlinedButton extends StatelessWidget {
+  const HeroOutlinedButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.white,
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.72)),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      icon: Icon(icon, size: 18),
+      label: Text(label),
     );
   }
 }

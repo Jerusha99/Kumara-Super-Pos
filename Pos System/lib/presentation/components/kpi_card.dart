@@ -151,11 +151,14 @@ class _TrendChip extends StatelessWidget {
         children: [
           Icon(Icons.remove, size: 13, color: colors.textTertiary),
           const SizedBox(width: 3),
-          Text('no prior data', style: t.caption),
-          if (caption != null) ...[
-            const SizedBox(width: AppSpacing.xs - 2),
-            Text('• $caption', style: t.caption),
-          ],
+          Flexible(
+            child: Text(
+              caption != null ? 'no prior data • $caption' : 'no prior data',
+              style: t.caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       );
     }

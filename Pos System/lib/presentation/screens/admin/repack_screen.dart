@@ -145,19 +145,62 @@ class _RepackScreenState extends State<RepackScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final role = context.watch<AuthProvider>().currentUser?.role;
     final isAdmin = role?.name == 'admin' || role?.toString() == 'admin';
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Repack & Recipes'),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [Tab(text: 'Recipes'), Tab(text: 'Productions')],
-        ),
-      ),
+      backgroundColor: colors.canvas,
       body: isAdmin
           ? Column(
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: Column(
+                    children: [
+                      DashboardHeroPanel(
+                        eyebrow: 'Inventory',
+                        title: 'Repack & Recipes',
+                        subtitle:
+                            'Convert bulk stock into packed sellable units and track production runs',
+                        icon: Icons.factory_outlined,
+                        badge: 'Production',
+                        actions: [
+                          HeroPrimaryButton(
+                            icon: Icons.add_rounded,
+                            label: 'New Recipe',
+                            onPressed: () => _showRecipeDialog(context),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: TabBar(
+                          controller: _tabController,
+                          dividerColor: Colors.transparent,
+                          indicatorSize: TabBarIndicatorSize.tab,
+                          indicator: BoxDecoration(
+                            color: colors.primarySoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          labelColor: colors.onPrimarySoft,
+                          labelStyle:
+                              const TextStyle(fontWeight: FontWeight.w700),
+                          unselectedLabelColor: colors.textSecondary,
+                          tabs: const [
+                            Tab(text: 'Recipes'),
+                            Tab(text: 'Productions'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 _buildOverviewStrip(),
                 Expanded(
                   child: TabBarView(
@@ -170,13 +213,6 @@ class _RepackScreenState extends State<RepackScreen> with SingleTickerProviderSt
           : const Center(
               child: Text('Repack is restricted to Admin only'),
             ),
-      floatingActionButton: isAdmin && _tabController.index == 0
-          ? FloatingActionButton.extended(
-              onPressed: () => _showRecipeDialog(context),
-              icon: const Icon(Icons.add),
-              label: const Text('New Recipe'),
-            )
-          : null,
     );
   }
 }

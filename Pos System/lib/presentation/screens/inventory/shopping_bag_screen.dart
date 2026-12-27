@@ -123,50 +123,33 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
     final symbol = context.watch<SettingsProvider>().settings.currencySymbol;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Shopping Bags'),
-        elevation: 2,
-        actions: [
-          IconButton(
-            tooltip: 'Count bags used in the shop',
-            icon: const Icon(Icons.calculate_outlined),
-            onPressed: _showShopUseCount,
-          ),
-          IconButton(
-            tooltip: 'Recent activity',
-            icon: const Icon(Icons.history),
-            onPressed: _showHistory,
-          ),
-        ],
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [colors.primary, colors.primaryPressed],
-            ),
-          ),
-        ),
-      ),
+      backgroundColor: colors.canvas,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
               padding: EdgeInsets.all(responsive.paddingMedium),
-              // The whole page is ONE scroll view. The header (hero panel,
-              // date filter, summary chips, shop-use card) is taller than a
-              // small window, and when it sat in a Column above the bag list
-              // it squeezed the list to nothing — the operator could not
-              // scroll at all and the bags were invisible. Now the header
-              // scrolls away and the bags stay reachable at any window size.
               child: CustomScrollView(
                 slivers: [
                   SliverToBoxAdapter(
                     child: DashboardHeroPanel(
+                      eyebrow: 'Inventory',
                       title: 'Shopping Bags',
                       subtitle:
-                          'Buy bulk bags, stock the bundles, then record bundles '
-                          'used in the shop and bundles sold to customers. Give a '
-                          'bundle a barcode and it can be scanned at the till.',
-                      icon: Icons.shopping_bag,
-                      colors: const [Color(0xFF11998E), Color(0xFF38EF7D)],
+                          'Buy bulk bags, stock bundles, and track bags used in the shop or sold at the till.',
+                      icon: Icons.shopping_bag_outlined,
+                      badge: 'Bundles',
+                      actions: [
+                        HeroPrimaryButton(
+                          icon: Icons.calculate_outlined,
+                          label: 'Shop Use Count',
+                          onPressed: _showShopUseCount,
+                        ),
+                        HeroOutlinedButton(
+                          icon: Icons.history_rounded,
+                          label: 'Recent Activity',
+                          onPressed: _showHistory,
+                        ),
+                      ],
                     ),
                   ),
                   SliverToBoxAdapter(

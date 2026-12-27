@@ -29,7 +29,6 @@ import '../../shell/app_top_bar.dart';
 import '../../shell/command_palette.dart';
 import '../../components/confirm_dialog.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_tokens.dart';
 import '../../widgets/custom_widgets.dart';
 import '../admin/customer_management_screen.dart';
 import '../admin/repack_screen.dart';
@@ -63,8 +62,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
   int _selectedIndex = 0;
+  int _settingsInitialPane = 0;
   bool _sidebarCollapsed = false;
-  bool _sidebarTouched = false;
   late AnimationController _pageTransitionController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -430,8 +429,17 @@ class _HomeScreenState extends State<HomeScreen>
 
   void _toggleSidebar() {
     setState(() {
-      _sidebarTouched = true;
       _sidebarCollapsed = !_sidebarCollapsed;
+    });
+  }
+
+  void _openNetworkSettings() {
+    final user = context.read<AuthProvider>().currentUser;
+    if (user?.role != UserRole.admin) return;
+    _pageTransitionController.forward(from: 0);
+    setState(() {
+      _settingsInitialPane = 2; // Network / PC connection pane
+      _selectedIndex = 16; // Settings screen index for admin
     });
   }
 
@@ -492,7 +500,7 @@ class _HomeScreenState extends State<HomeScreen>
         const RepackScreen(),
         const ReloadCardScreen(),
         const ReportsScreen(),
-        const SettingsScreen(),
+        SettingsScreen(initialPane: _settingsInitialPane),
         const ShoppingBagScreen(),
         const ActivityLogScreen(),
         const DaySalesScreen(),
@@ -568,76 +576,66 @@ class _HomeScreenState extends State<HomeScreen>
               child: Focus(
                 autofocus: true,
                 child: Scaffold(
-                  body: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Auto-collapse the rail on narrow windows until the
-                      // user touches the expand/collapse button — after that
-                      // the manual choice always wins.
-                      final autoCollapsed = constraints.maxWidth <
-                          AppBreakpoints.sidebarAutoCollapseBelow;
-                      final collapsed =
-                          _sidebarTouched ? _sidebarCollapsed : autoCollapsed;
-
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppSidebar(
-                            isAdmin: isAdmin,
-                            labels: navLabels,
-                            icons: navIcons,
-                            selectedIndex: safeIndex,
-                            collapsed: collapsed,
-                            onToggleCollapsed: _toggleSidebar,
-                            onSelect: _handleNavigation,
-                            userName: user?.fullName ?? user?.username ?? 'User',
-                            onLogout: _handleLogout,
-                          ),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                AppTopBar(
-                                  title: navLabels[safeIndex],
-                                  userName: user?.fullName ?? 'User',
-                                  isAdmin: isAdmin,
-                                  onLogout: _handleLogout,
-                                  onOpenInventory: () =>
-                                      // Admin index 2 is Inventory; for a cashier
-                                      // index 2 is Bills and Inventory is 3.
-                                      _handleNavigation(isAdmin ? 2 : 3),
-                                ),
-                                Expanded(
-                                  child: FutureBuilder<void>(
-                                    future: _initFuture,
-                                    builder: (context, snapshot) {
-                                      if (snapshot.connectionState ==
-                                          ConnectionState.waiting) {
-                                        return const Center(
-                                          child: CircularProgressIndicator(),
-                                        );
-                                      }
-                                      if (snapshot.hasError) {
-                                        return Center(
-                                          child: Text(
-                                            'Error: ${snapshot.error}',
-                                          ),
-                                        );
-                                      }
-                                      return SlideTransition(
-                                        position: _slideAnimation,
-                                        child: FadeTransition(
-                                          opacity: _fadeAnimation,
-                                          child: screens[safeIndex],
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
+                  body: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppSidebar(
+                        isAdmin: isAdmin,
+                        labels: navLabels,
+                        icons: navIcons,
+                        selectedIndex: safeIndex,
+                        collapsed: _sidebarCollapsed,
+                        onToggleCollapsed: _toggleSidebar,
+                        onSelect: _handleNavigation,
+                        userName: user?.fullName ?? user?.username ?? 'User',
+                        onLogout: _handleLogout,
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            AppTopBar(
+                              title: navLabels[safeIndex],
+                              userName: user?.fullName ?? 'User',
+                              isAdmin: isAdmin,
+                              onLogout: _handleLogout,
+                              onOpenNetworkSettings:
+                                  isAdmin ? _openNetworkSettings : null,
+                              onOpenInventory: () =>
+                                  // Admin index 2 is Inventory; for a cashier
+                                  // index 2 is Bills and Inventory is 3.
+                                  _handleNavigation(isAdmin ? 2 : 3),
                             ),
-                          ),
-                        ],
-                      );
-                    },
+                            Expanded(
+                              child: FutureBuilder<void>(
+                                future: _initFuture,
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState ==
+                                      ConnectionState.waiting) {
+                                    return const Center(
+                                      child: CircularProgressIndicator(),
+                                    );
+                                  }
+                                  if (snapshot.hasError) {
+                                    return Center(
+                                      child: Text(
+                                        'Error: ${snapshot.error}',
+                                      ),
+                                    );
+                                  }
+                                  return SlideTransition(
+                                    position: _slideAnimation,
+                                    child: FadeTransition(
+                                      opacity: _fadeAnimation,
+                                      child: screens[safeIndex],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

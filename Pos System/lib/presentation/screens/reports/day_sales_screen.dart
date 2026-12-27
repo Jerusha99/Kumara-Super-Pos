@@ -179,19 +179,29 @@ class _DaySalesScreenState extends State<DaySalesScreen> {
       );
     }
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Sales by Day'),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+      backgroundColor: context.appColors.canvas,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: body,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          children: [
+            DashboardHeroPanel(
+              eyebrow: 'Finance',
+              title: 'Sales by Day',
+              subtitle: 'Inspect daily takings, bills, and payment breakdowns',
+              icon: Icons.calendar_month_outlined,
+              badge: 'Daily',
+              actions: [
+                HeroPrimaryButton(
+                  icon: Icons.refresh_rounded,
+                  label: 'Refresh',
+                  onPressed: _loading ? null : _load,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            body,
+          ],
+        ),
       ),
     );
   }

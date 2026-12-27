@@ -237,11 +237,11 @@ class PaymentMethodCard extends StatelessWidget {
           AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             width: double.infinity,
-            height: 52,
+            height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: isSelected ? colors.primarySoft : colors.surface,
-              borderRadius: BorderRadius.circular(14),
+              color: isSelected ? colors.primarySoft : colors.surfaceMuted,
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isSelected ? colors.primary : colors.border,
                 width: isSelected ? 1.5 : 1,
@@ -250,10 +250,10 @@ class PaymentMethodCard extends StatelessWidget {
             child: Icon(
               method.icon,
               color: isSelected ? colors.onPrimarySoft : colors.textPrimary,
-              size: 22,
+              size: 20,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             method.displayName,
             maxLines: 1,

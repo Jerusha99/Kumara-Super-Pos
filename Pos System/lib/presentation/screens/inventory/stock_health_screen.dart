@@ -82,40 +82,79 @@ class _StockHealthScreenState extends State<StockHealthScreen>
 
     return Scaffold(
       backgroundColor: colors.canvas,
-      appBar: AppBar(
-        title: const Text('Stock Health & Value'),
-        elevation: 2,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [colors.primary, colors.primaryPressed],
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
+              children: [
+                DashboardHeroPanel(
+                  eyebrow: 'Inventory Insights',
+                  title: 'Stock Health & Value',
+                  subtitle:
+                      'Spot out-of-stock products and inspect total inventory value',
+                  icon: Icons.insights_rounded,
+                  badge: 'Health',
+                  leading: IconButton(
+                    tooltip: 'Back',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.16),
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  ),
+                  actions: [
+                    HeroPrimaryButton(
+                      icon: Icons.refresh_rounded,
+                      label: 'Refresh',
+                      onPressed: _refresh,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: TabBar(
+                    controller: _tabs,
+                    dividerColor: Colors.transparent,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicator: BoxDecoration(
+                      color: colors.primarySoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    labelColor: colors.onPrimarySoft,
+                    labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+                    unselectedLabelColor: colors.textSecondary,
+                    tabs: const [
+                      Tab(
+                        icon: Icon(Icons.remove_shopping_cart_outlined, size: 18),
+                        text: 'Out of Stock',
+                      ),
+                      Tab(
+                        icon: Icon(Icons.price_check_outlined, size: 18),
+                        text: 'Stock Value',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh),
-            onPressed: _refresh,
+          Expanded(
+            child: TabBarView(
+              controller: _tabs,
+              children: [
+                _buildOutOfStockTab(products, catNames),
+                _buildStockValueTab(products, catNames),
+              ],
+            ),
           ),
-          const SizedBox(width: 8),
-        ],
-        bottom: TabBar(
-          controller: _tabs,
-          indicatorColor: Colors.white,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
-          tabs: const [
-            Tab(icon: Icon(Icons.remove_shopping_cart), text: 'Out of Stock'),
-            Tab(icon: Icon(Icons.price_check), text: 'Stock Value'),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabs,
-        children: [
-          _buildOutOfStockTab(products, catNames),
-          _buildStockValueTab(products, catNames),
         ],
       ),
     );

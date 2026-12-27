@@ -126,45 +126,79 @@ class _GrnScreenState extends State<GrnScreen>
   @override
   Widget build(BuildContext context) {
     final responsive = context.responsive;
+    final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Goods Received Notes (GRN)'),
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
+      backgroundColor: colors.canvas,
+      body: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              responsive.paddingMedium,
+              responsive.paddingMedium,
+              responsive.paddingMedium,
+              0,
+            ),
+            child: Column(
+              children: [
+                DashboardHeroPanel(
+                  eyebrow: 'Inventory',
+                  title: _grnRequired
+                      ? 'Goods Received Notes (GRN)'
+                      : 'Manual Stock In',
+                  subtitle: _grnRequired
+                      ? 'Record goods received with their own cost and selling price.'
+                      : 'Add stock directly without a supplier GRN.',
+                  icon: Icons.assignment_turned_in_outlined,
+                  badge: 'GRN',
+                  actions: [
+                    HeroPrimaryButton(
+                      icon: Icons.refresh_rounded,
+                      label: 'Refresh',
+                      onPressed: () {
+                        context.read<ProductProvider>().loadProducts();
+                        context.read<SupplierProvider>().loadSuppliers();
+                        context.read<GrnProvider>().loadNotes();
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: TabBar(
+                    controller: _tabController,
+                    dividerColor: Colors.transparent,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicator: BoxDecoration(
+                      color: colors.primarySoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    labelColor: colors.onPrimarySoft,
+                    labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+                    unselectedLabelColor: colors.textSecondary,
+                    tabs: const [
+                      Tab(text: 'Receive Goods'),
+                      Tab(text: 'GRN History'),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              context.read<ProductProvider>().loadProducts();
-              context.read<SupplierProvider>().loadSuppliers();
-              context.read<GrnProvider>().loadNotes();
-            },
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildReceiveTab(responsive),
+                _buildHistoryTab(responsive),
+              ],
+            ),
           ),
-          const SizedBox(width: 12),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: Colors.white,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
-          tabs: const [
-            Tab(text: 'Receive Goods'),
-            Tab(text: 'GRN History'),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildReceiveTab(responsive),
-          _buildHistoryTab(responsive),
         ],
       ),
     );
@@ -183,17 +217,6 @@ class _GrnScreenState extends State<GrnScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DashboardHeroPanel(
-            title: _grnRequired ? 'Receive Stock (GRN)' : 'Manual Stock In',
-            subtitle: _grnRequired
-                ? 'Record goods received with their own cost and selling price. '
-                    'Old stock keeps its price; new stock sells at the new price.'
-                : 'Add stock without a supplier GRN. Enter buying price and '
-                    'quantity; stock is added and reduced again when sold.',
-            icon: Icons.inventory,
-            colors: const [Color(0xFF134E5E), Color(0xFF71B280)],
-          ),
-          SizedBox(height: responsive.paddingMedium),
           Card(
             color: _grnRequired
                 ? null

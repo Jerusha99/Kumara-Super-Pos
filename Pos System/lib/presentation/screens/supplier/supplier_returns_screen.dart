@@ -117,34 +117,25 @@ class _SupplierReturnsScreenState extends State<SupplierReturnsScreen> {
     final monthValue = monthRows.fold<double>(0, (sum, r) => sum + r.total);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Supplier Returns'),
-        elevation: 0,
-        actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
-            ),
-          ),
-        ),
-      ),
+      backgroundColor: colors.canvas,
       body: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           children: [
-            const DashboardHeroPanel(
-              title: 'Returns to suppliers',
+            DashboardHeroPanel(
+              eyebrow: 'Suppliers',
+              title: 'Supplier Returns',
               subtitle:
                   'Credited back or exchanged for fresh stock — newest first, live',
               icon: Icons.assignment_return_outlined,
-              colors: [Color(0xFFED8F03), Color(0xFFF6B93B)],
+              badge: 'Returns',
+              actions: [
+                HeroPrimaryButton(
+                  icon: Icons.refresh_rounded,
+                  label: 'Refresh',
+                  onPressed: _loading ? null : _load,
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.md),
             Row(

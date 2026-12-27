@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
+import '../../core/utils/app_paths.dart';
+
 /// Shows a product image, or a neutral placeholder when there is nothing usable
 /// to show.
 ///
@@ -143,25 +145,16 @@ class _Placeholder extends StatelessWidget {
 class ProductImageStore {
   const ProductImageStore._();
 
-  /// Folder name under the app data directory. Deliberately a bare name so it
-  /// can be looked up from [dataDirectory].
-  static const String folderName = 'product_images';
+  /// Folder name under `POS_Data/images/`.
+  static const String folderName = 'products';
 
-  /// The app's own data directory (`%LOCALAPPDATA%\NewShopPOS`).
+  /// The app's unified data directory (`<InstallDir>/POS_Data`).
   ///
-  /// Matches `DatabaseService._stableDataDirectory` so the database and its
-  /// images always sit side by side.
-  static Directory dataDirectory() {
-    final localAppData = Platform.environment['LOCALAPPDATA']?.trim();
-    final base = (localAppData == null || localAppData.isEmpty)
-        ? Directory.systemTemp.path
-        : localAppData;
-    return Directory(
-        '$base${Platform.pathSeparator}NewShopPOS');
-  }
+  /// Uses [AppPaths] so the database and its images always live side by side
+  /// inside the same folder as the installed Windows software.
+  static Directory dataDirectory() => AppPaths.dataRoot;
 
-  static Directory directory() =>
-      Directory('${dataDirectory().path}${Platform.pathSeparator}$folderName');
+  static Directory directory() => AppPaths.productImagesDir;
 
   /// Turns a stored value into an absolute path on the current machine.
   ///

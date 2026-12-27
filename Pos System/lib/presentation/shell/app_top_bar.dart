@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/product_batch.dart';
@@ -23,6 +24,7 @@ class AppTopBar extends StatefulWidget {
     required this.isAdmin,
     required this.onLogout,
     required this.onOpenInventory,
+    this.onOpenNetworkSettings,
   });
 
   /// Label of the screen currently shown in the content pane.
@@ -33,6 +35,9 @@ class AppTopBar extends StatefulWidget {
 
   /// Where to jump from the alerts panel when a stock row is tapped.
   final VoidCallback onOpenInventory;
+
+  /// Navigates directly to Settings → Network (PC remote connection) when set.
+  final VoidCallback? onOpenNetworkSettings;
 
   @override
   State<AppTopBar> createState() => _AppTopBarState();
@@ -80,7 +85,7 @@ class _AppTopBarState extends State<AppTopBar> {
       ),
       child: Row(
         children: [
-          Flexible(
+          Expanded(
             child: Text(
               widget.title,
               style: typography.h3,
@@ -89,14 +94,15 @@ class _AppTopBarState extends State<AppTopBar> {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          const Expanded(child: SizedBox.shrink()),
-          const _NetworkChip(),
+          const _TopBarClock(),
           const SizedBox(width: AppSpacing.xs),
           _AlertsBell(
             onOpenInventory: widget.onOpenInventory,
             expiringCount: _expiring?.length ?? 0,
             expiring: _expiring,
           ),
+          const SizedBox(width: AppSpacing.xs),
+          _NetworkIconButton(onTap: widget.onOpenNetworkSettings),
           const SizedBox(width: AppSpacing.xs),
           _UserChip(name: widget.userName, isAdmin: widget.isAdmin),
           const SizedBox(width: AppSpacing.xs),
@@ -108,56 +114,178 @@ class _AppTopBarState extends State<AppTopBar> {
 }
 
 // ---------------------------------------------------------------------------
-// Network chip
+// Compact live date & time for top-right corner
 // ---------------------------------------------------------------------------
 
-class _NetworkChip extends StatelessWidget {
-  const _NetworkChip();
+class _TopBarClock extends StatefulWidget {
+  const _TopBarClock();
+
+  @override
+  State<_TopBarClock> createState() => _TopBarClockState();
+}
+
+class _TopBarClockState extends State<_TopBarClock> {
+  static final DateFormat _timeFmt = DateFormat('hh:mm:ss a');
+  static final DateFormat _dateFmt = DateFormat('EEE, d MMM yyyy');
+
+  Timer? _timer;
+  DateTime _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final typography = context.typography;
+    return Container(
+      height: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: colors.surfaceMuted,
+        borderRadius: AppRadius.pillRadius,
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.schedule_rounded, size: 15, color: colors.primary),
+          const SizedBox(width: 6),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                _timeFmt.format(_now),
+                style: typography.caption.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11.5,
+                  height: 1.05,
+                  fontFeatures: AppType.tabular,
+                ),
+              ),
+              Text(
+                _dateFmt.format(_now),
+                style: typography.caption.copyWith(
+                  color: colors.textTertiary,
+                  fontSize: 9.5,
+                  height: 1.05,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Network status icon-only button (hover for details, click -> Settings -> Network)
+// ---------------------------------------------------------------------------
+
+class _NetworkIconButton extends StatelessWidget {
+  const _NetworkIconButton({this.onTap});
+
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Consumer<NetworkProvider>(
       builder: (context, network, _) {
-        final (color, icon) = switch (network.mode) {
-          NetworkMode.server => (colors.success, Icons.dns),
+        final (color, icon, shortState) = switch (network.mode) {
+          NetworkMode.server => (
+              network.serverRunning ? colors.success : colors.warning,
+              Icons.dns_rounded,
+              network.serverRunning
+                  ? 'Connected · Server running'
+                  : 'Not ready · Server stopped',
+            ),
           NetworkMode.client => switch (network.connectState) {
-              ClientConnectState.connected => (colors.success, Icons.wifi),
-              ClientConnectState.connecting => (colors.warning, Icons.wifi_find),
-              ClientConnectState.idle ||
-              ClientConnectState.offline => (colors.danger, Icons.wifi_off),
+              ClientConnectState.connected => (
+                  colors.success,
+                  Icons.wifi_rounded,
+                  'Connected',
+                ),
+              ClientConnectState.connecting => (
+                  colors.warning,
+                  Icons.wifi_find_rounded,
+                  'Connecting…',
+                ),
+              ClientConnectState.offline => (
+                  colors.danger,
+                  Icons.wifi_off_rounded,
+                  'Connection lost',
+                ),
+              ClientConnectState.idle => (
+                  colors.warning,
+                  Icons.signal_wifi_bad_rounded,
+                  'No signal',
+                ),
             },
-          NetworkMode.standalone => (colors.textTertiary, Icons.computer),
+          NetworkMode.standalone => (
+              colors.textTertiary,
+              Icons.computer_rounded,
+              'Not set up (Standalone mode)',
+            ),
         };
 
+        final address = network.mode == NetworkMode.server
+            ? network.serverLocalAddress
+            : network.serverUrl;
+        final tooltipLines = [
+          'Remote PC Connection: $shortState',
+          if (network.statusLabel.trim().isNotEmpty) network.statusLabel.trim(),
+          if (address != null && address.trim().isNotEmpty) address.trim(),
+          onTap != null
+              ? 'Click to open Network settings'
+              : 'Ask an admin to configure Network settings',
+        ];
+
         return Tooltip(
-          message: 'LAN mode: ${network.mode.name}',
-          child: ConstrainedBox(
-            // A long status label must never push the top bar off-screen on a
-            // narrow POS window; it ellipsizes instead.
-            constraints: const BoxConstraints(maxWidth: 240),
+          message: tooltipLines.join('\n'),
+          waitDuration: const Duration(milliseconds: 200),
+          child: InkWell(
+            borderRadius: AppRadius.pillRadius,
+            onTap: onTap,
             child: Container(
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: colors.softOf(color),
-                borderRadius: AppRadius.pillRadius,
-                border: Border.all(color: color.withValues(alpha: 0.35)),
+                shape: BoxShape.circle,
+                border: Border.all(color: color.withValues(alpha: 0.4)),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+              child: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  Icon(icon, size: 16, color: color),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text(
-                      network.statusLabel,
-                      style: context.typography.label.copyWith(
+                  Icon(icon, size: 18, color: color),
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
                         color: color,
-                        fontWeight: FontWeight.w600,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.surface, width: 1.5),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
