@@ -66,7 +66,7 @@ class _PurchaseOrderScreenState extends State<PurchaseOrderScreen>
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF10599F), Color(0xFF1F8AC0)],
+              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
             ),
           ),
         ),

@@ -37,7 +37,7 @@ class _BatchManagementScreenState extends State<BatchManagementScreen> {
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF1D976C), Color(0xFF93F9B9)],
+              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
             ),
           ),
         ),

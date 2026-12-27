@@ -16,19 +16,19 @@ String fmtQty(num q) {
 
 class PosAppTheme {
   // Colors
-  static const Color primaryGreen = Color(0xFF315CF6);
-  static const Color darkGreen = Color(0xFF1D3FC2);
-  static const Color lightGreen = Color(0xFFE9EDFF);
-  static const Color accentBlue = Color(0xFF00A99A);
-  static const Color dangerRed = Color(0xFFD32F2F);
-  static const Color warningOrange = Color(0xFFF57C00);
-  static const Color successGreen = Color(0xFF2E7D32);
+  static const Color primaryGreen = Color(0xFF0A9D3F);
+  static const Color darkGreen = Color(0xFF087530);
+  static const Color lightGreen = Color(0xFFD9F2E2);
+  static const Color accentBlue = Color(0xFFF5C942);
+  static const Color dangerRed = Color(0xFFD93838);
+  static const Color warningOrange = Color(0xFFC98A00);
+  static const Color successGreen = Color(0xFF0A9D3F);
 
-  static const Color bgColor = Color(0xFFF4F6FC);
+  static const Color bgColor = Color(0xFFF4F6F5);
   static const Color surfaceColor = Color(0xFFFFFFFF);
-  static const Color textDark = Color(0xFF182033);
-  static const Color textGray = Color(0xFF606A80);
-  static const Color borderGray = Color(0xFFE3E7F0);
+  static const Color textDark = Color(0xFF19211E);
+  static const Color textGray = Color(0xFF63706B);
+  static const Color borderGray = Color(0xFFE6EBE8);
 
   static ThemeData lightTheme() => ThemeData(
       useMaterial3: true,
@@ -128,8 +128,10 @@ class GroceryButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor ?? colors.primary,
           foregroundColor: textColor ?? Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         child: isLoading
             ? const SizedBox(
@@ -546,61 +548,57 @@ class DashboardHeroPanel extends StatelessWidget {
   final List<Color> colors;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: colors,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+  Widget build(BuildContext context) {
+    final appColors = context.appColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      decoration: BoxDecoration(
+        color: appColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: appColors.border),
+        boxShadow: appColors.cardShadow,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: appColors.primarySoft,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: appColors.onPrimarySoft, size: 22),
           ),
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: colors.first.withOpacity(0.25),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: Colors.white),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: appColors.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: appColors.textSecondary,
+                    fontSize: 12.5,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Shows a small toast as an overlay at the top-right of the screen.

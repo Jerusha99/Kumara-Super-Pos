@@ -744,58 +744,115 @@ class _PosScreenState extends State<PosScreen> {
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: colors.border),
+        ),
+        titlePadding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
+        contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 22),
         title: Row(
           children: [
-            Icon(Icons.receipt_long, color: colors.primary),
-            SizedBox(width: 10),
-            Text('Confirm Bill'),
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.primarySoft,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                Icons.receipt_long_rounded,
+                color: colors.onPrimarySoft,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Confirm Sale',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    '${salesProvider.cartItems.length} item'
+                    '${salesProvider.cartItems.length == 1 ? '' : 's'}  ·  '
+                    '${paymentProvider.selectedPaymentMethod.displayName}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
         content: SizedBox(
-          width: 480,
+          width: 460,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                '${salesProvider.cartItems.length} item'
-                '${salesProvider.cartItems.length == 1 ? '' : 's'}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: colors.textSecondary,
+              Container(
+                constraints: const BoxConstraints(maxHeight: 240),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 260),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: salesProvider.cartItems.length,
-                    separatorBuilder: (_, __) => const Divider(height: 16),
-                    itemBuilder: (context, index) {
-                      final item = salesProvider.cartItems[index];
-                      return Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${item.product.name}  × ${_cartLineQtyLabel(item)}',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: colors.border),
+                ),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: salesProvider.cartItems.length,
+                  separatorBuilder: (_, __) => Divider(
+                    height: 14,
+                    color: colors.border,
+                  ),
+                  itemBuilder: (context, index) {
+                    final item = salesProvider.cartItems[index];
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${item.product.name}  × ${_cartLineQtyLabel(item)}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: colors.textPrimary,
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Text(
-                            '$currency ${item.total.toStringAsFixed(2)}',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          '$currency ${item.total.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: colors.primary,
                           ),
-                        ],
-                      );
-                    },
-                  ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
-              const Divider(),
+              const SizedBox(height: 14),
               _confirmRow('Subtotal',
                   '$currency ${salesProvider.subtotal.toStringAsFixed(2)}'),
               if (salesProvider.totalDiscount > 0)
@@ -803,38 +860,88 @@ class _PosScreenState extends State<PosScreen> {
                   'Discount',
                   '-$currency ${salesProvider.totalDiscount.toStringAsFixed(2)}',
                 ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Divider(height: 1, color: colors.border),
+              ),
               _confirmRow(
-                'Total',
+                'Total Amount',
                 '$currency ${total.toStringAsFixed(2)}',
                 bold: true,
               ),
-              const SizedBox(height: 6),
-              _confirmRow(label, '$currency ${received.toStringAsFixed(2)}'),
-              _confirmRow(
-                'Change',
-                '$currency ${change.toStringAsFixed(2)}',
-                highlight: true,
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.primarySoft,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: colors.primary.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    _confirmRow(
+                      label,
+                      '$currency ${received.toStringAsFixed(2)}',
+                    ),
+                    const SizedBox(height: 2),
+                    _confirmRow(
+                      'Change',
+                      '$currency ${change.toStringAsFixed(2)}',
+                      bold: true,
+                      highlight: true,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
         actions: [
-          _FocusRing(
-            child: TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
-            ),
-          ),
-          _FocusRing(
-            child: FilledButton.icon(
-              autofocus: true,
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.primary,
+          Row(
+            children: [
+              Expanded(
+                child: _FocusRing(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: colors.surfaceMuted,
+                      foregroundColor: colors.textPrimary,
+                      side: BorderSide(color: colors.border),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: const StadiumBorder(),
+                    ),
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('Cancel'),
+                  ),
+                ),
               ),
-              onPressed: () => Navigator.pop(dialogContext, true),
-              icon: const Icon(Icons.check_circle_outline),
-              label: const Text('Complete Sale'),
-            ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: _FocusRing(
+                  child: FilledButton.icon(
+                    autofocus: true,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: const StadiumBorder(),
+                    ),
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    icon: const Icon(Icons.check_circle_outline_rounded),
+                    label: const Text(
+                      'Complete Sale',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -1323,48 +1430,134 @@ class _PosScreenState extends State<PosScreen> {
       return;
     }
 
+    final colors = context.appColors;
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Held Bills'),
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: colors.border),
+        ),
+        title: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.accentSoft,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.pause_rounded, color: colors.warning, size: 22),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Held Bills',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
+            ),
+          ],
+        ),
         content: SizedBox(
-          width: 400,
-          child: ListView.builder(
+          width: 440,
+          child: ListView.separated(
+            shrinkWrap: true,
             itemCount: heldBills.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final bill = heldBills[index];
-              return Card(
-                child: ListTile(
-                  title: Text(bill.customerName ?? 'Bill ${index + 1}'),
-                  subtitle: Text(
-                    '${bill.items.length} items - Rs. ${bill.total.toStringAsFixed(2)}',
-                  ),
-                  trailing: PopupMenuButton(
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        child: const Text('Resume'),
-                        onTap: () {
-                          context.read<SalesProvider>().resumeBill(bill);
-                          Navigator.pop(context);
-                          _showSnackBar('Bill resumed', isSuccess: true);
-                        },
+              return Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: colors.border),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.accent,
+                        shape: BoxShape.circle,
                       ),
-                      PopupMenuItem(
-                        child: const Text('Delete'),
-                        onTap: () {
-                          context.read<SalesProvider>().removeHeldBill(bill.id);
-                          Navigator.pop(context);
-                        },
+                      child: Text(
+                        'H${index + 1}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          color: colors.textPrimary,
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            bill.customerName ?? 'Held Bill ${index + 1}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            '${bill.items.length} item${bill.items.length == 1 ? '' : 's'} · Rs. ${bill.total.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonal(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: colors.primarySoft,
+                        foregroundColor: colors.onPrimarySoft,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: () {
+                        context.read<SalesProvider>().resumeBill(bill);
+                        Navigator.pop(context);
+                        _showSnackBar('Bill resumed', isSuccess: true);
+                      },
+                      child: const Text('Resume'),
+                    ),
+                    IconButton(
+                      tooltip: 'Delete held bill',
+                      icon: Icon(Icons.delete_outline_rounded,
+                          color: colors.danger, size: 20),
+                      onPressed: () {
+                        context.read<SalesProvider>().removeHeldBill(bill.id);
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ],
                 ),
               );
             },
           ),
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(shape: const StadiumBorder()),
             onPressed: () => Navigator.pop(context),
             child: const Text('Close'),
           ),
@@ -1425,88 +1618,191 @@ class _PosScreenState extends State<PosScreen> {
 
   PreferredSizeWidget _buildAppBar() {
     final colors = context.appColors;
+    final shopName = context.select<SettingsProvider, String>(
+      (s) => s.settings.shopName.trim(),
+    );
+    final title = shopName.isEmpty ? 'SUPERMARKET POS' : shopName.toUpperCase();
+
     return AppBar(
+      toolbarHeight: 56,
+      backgroundColor: colors.surface,
+      foregroundColor: colors.textPrimary,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Container(height: 1, color: colors.border),
+      ),
       title: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(8),
+              color: colors.primarySoft,
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.shopping_basket, color: Colors.white),
+            child: Icon(
+              Icons.shopping_basket_rounded,
+              color: colors.onPrimarySoft,
+              size: 18,
+            ),
           ),
-          const SizedBox(width: 12),
-          const Text(
-            'NEW SHOP POS',
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.2,
-              fontSize: 18,
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.4,
+                fontSize: 15,
+                color: colors.textPrimary,
+              ),
             ),
           ),
         ],
       ),
-      elevation: 0,
-      backgroundColor: colors.primary,
       actions: [
-        Tooltip(
-          message: 'Toggle Full-Screen (F11)',
-          child: IconButton(
-            icon: Icon(
-              _isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
-            ),
-            onPressed: () {
-              unawaited(_toggleWindowFullScreen());
-            },
-          ),
+        _posHeaderAction(
+          tooltip: 'Toggle Full-Screen (F11)',
+          icon: _isFullScreen
+              ? Icons.fullscreen_exit_rounded
+              : Icons.fullscreen_rounded,
+          onPressed: () => unawaited(_toggleWindowFullScreen()),
         ),
-        Tooltip(
-          message: 'Reprint Last Bill',
-          child: IconButton(
-            icon: const Icon(Icons.receipt_long),
-            onPressed: _reprintLastBill,
-          ),
+        const SizedBox(width: 6),
+        _posHeaderAction(
+          tooltip: 'Reprint Last Bill',
+          icon: Icons.receipt_long_outlined,
+          onPressed: _reprintLastBill,
         ),
-        Tooltip(
-          message: 'View Held Bills',
-          child: Consumer<SalesProvider>(
-            builder: (context, salesProvider, _) => Badge(
-              label: Text('${salesProvider.heldBills.length}'),
-              backgroundColor: colors.warning,
-              child: IconButton(
-                icon: const Icon(Icons.pause_circle_outline),
-                onPressed: _showHeldBillsDialog,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        const VerticalDivider(
-          color: Colors.white24,
-          indent: 12,
-          endIndent: 12,
-        ),
-        const SizedBox(width: 8),
-        Consumer<AuthProvider>(
-          builder: (context, auth, _) => Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Row(
-              children: [
-                const Icon(Icons.account_circle_outlined, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  auth.currentUser?.fullName ?? 'Cashier',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+        const SizedBox(width: 6),
+        Consumer<SalesProvider>(
+          builder: (context, salesProvider, _) {
+            final count = salesProvider.heldBills.length;
+            return Tooltip(
+              message: 'View Held Bills',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: _showHeldBillsDialog,
+                child: Container(
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: count > 0 ? colors.accentSoft : colors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: count > 0
+                          ? colors.accent.withValues(alpha: 0.8)
+                          : colors.border,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.pause_circle_outline_rounded,
+                        size: 18,
+                        color: count > 0
+                            ? colors.warning
+                            : colors.textSecondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        count > 0 ? 'Held ($count)' : 'Held',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: count > 0
+                              ? colors.textPrimary
+                              : colors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(width: 10),
+        Consumer<AuthProvider>(
+          builder: (context, auth, _) {
+            final name = auth.currentUser?.fullName ?? 'Cashier';
+            final initials = name
+                .split(' ')
+                .where((w) => w.isNotEmpty)
+                .take(2)
+                .map((w) => w[0].toUpperCase())
+                .join();
+            return Padding(
+              padding: const EdgeInsets.only(right: 14),
+              child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: colors.border),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 12,
+                      backgroundColor: colors.primarySoft,
+                      child: Text(
+                        initials.isEmpty ? 'C' : initials,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: colors.onPrimarySoft,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ],
+    );
+  }
+
+  Widget _posHeaderAction({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
+    final colors = context.appColors;
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onPressed,
+        child: Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: colors.surfaceMuted,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: colors.border),
+          ),
+          child: Icon(icon, size: 19, color: colors.textSecondary),
+        ),
+      ),
     );
   }
 
@@ -1562,7 +1858,11 @@ class _PosScreenState extends State<PosScreen> {
         ],
       );
 
-  Widget _buildProductSection() => Column(
+  Widget _buildProductSection() {
+    final colors = context.appColors;
+    return Container(
+      color: colors.canvas,
+      child: Column(
         children: [
           // Categories and Search
           _buildCategoriesAndSearch(),
@@ -1570,26 +1870,173 @@ class _PosScreenState extends State<PosScreen> {
           Expanded(
             child: _buildProductsGrid(),
           ),
+          // Bottom Held Bills strip (matching reference T1 / T2 / T3 bar)
+          _buildHeldBillsStrip(),
         ],
+      ),
+    );
+  }
+
+  Widget _buildHeldBillsStrip() => Consumer<SalesProvider>(
+        builder: (context, salesProvider, _) {
+          final bills = salesProvider.heldBills;
+          if (bills.isEmpty) return const SizedBox.shrink();
+          final colors = context.appColors;
+          return Container(
+            height: 68,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            decoration: BoxDecoration(
+              color: colors.canvas,
+              border: Border(top: BorderSide(color: colors.border)),
+            ),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: bills.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (context, index) {
+                final bill = bills[index];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () {
+                    context.read<SalesProvider>().resumeBill(bill);
+                    _showSnackBar('Held bill resumed', isSuccess: true);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(8, 6, 16, 6),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: colors.border),
+                      boxShadow: colors.cardShadow,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: colors.accent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            'H${index + 1}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12.5,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  bill.customerName ?? 'Bill ${index + 1}',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 1.5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colors.primarySoft,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    'Held',
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: colors.onPrimarySoft,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              '${bill.items.length} item${bill.items.length == 1 ? '' : 's'}  ·  Rs. ${bill.total.toStringAsFixed(0)}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          );
+        },
       );
 
   Widget _buildProductsGrid() => Consumer<ProductProvider>(
         builder: (context, provider, _) {
           final products = provider.products;
+          final colors = context.appColors;
 
           if (products.isEmpty) {
-            return const Center(
-              child: Text('No products available'),
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: colors.primarySoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.inventory_2_outlined,
+                      size: 30,
+                      color: colors.onPrimarySoft,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'No products found',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Try another category or clear your search.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
             );
           }
 
           return GridView.builder(
-            padding: EdgeInsets.all(context.responsive.paddingMedium),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: context.responsive.productGridColumns,
-              childAspectRatio: 0.85,
-              crossAxisSpacing: context.responsive.paddingSmall,
-              mainAxisSpacing: context.responsive.paddingSmall,
+              childAspectRatio: 0.78,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 14,
             ),
             itemCount: products.length,
             itemBuilder: (context, index) => _buildProductCard(products[index]),
@@ -1597,122 +2044,282 @@ class _PosScreenState extends State<PosScreen> {
         },
       );
 
+  IconData _iconForCategory(String name) {
+    final n = name.toLowerCase();
+    if (n == 'all') return Icons.grid_view_rounded;
+    if (n.contains('drink') || n.contains('beverag') || n.contains('juice') || n.contains('tea') || n.contains('coffee')) {
+      return Icons.local_cafe_outlined;
+    }
+    if (n.contains('milk') || n.contains('dairy') || n.contains('egg') || n.contains('butter') || n.contains('cheese')) {
+      return Icons.egg_outlined;
+    }
+    if (n.contains('bread') || n.contains('baker') || n.contains('cake') || n.contains('biscuit')) {
+      return Icons.bakery_dining_outlined;
+    }
+    if (n.contains('veg') || n.contains('fruit') || n.contains('produce') || n.contains('fresh')) {
+      return Icons.eco_outlined;
+    }
+    if (n.contains('snack') || n.contains('chip') || n.contains('sweet') || n.contains('choc') || n.contains('candy')) {
+      return Icons.cookie_outlined;
+    }
+    if (n.contains('rice') || n.contains('grain') || n.contains('flour') || n.contains('spice') || n.contains('grocer')) {
+      return Icons.shopping_basket_outlined;
+    }
+    if (n.contains('meat') || n.contains('fish') || n.contains('chicken') || n.contains('sea')) {
+      return Icons.set_meal_outlined;
+    }
+    if (n.contains('clean') || n.contains('soap') || n.contains('wash') || n.contains('deterg') || n.contains('home')) {
+      return Icons.cleaning_services_outlined;
+    }
+    if (n.contains('care') || n.contains('soap') || n.contains('cosmet') || n.contains('beauty') || n.contains('baby')) {
+      return Icons.spa_outlined;
+    }
+    if (n.contains('froz') || n.contains('ice')) {
+      return Icons.ac_unit_rounded;
+    }
+    if (n.contains('oil') || n.contains('sauce') || n.contains('can')) {
+      return Icons.kitchen_outlined;
+    }
+    if (n.contains('reload') || n.contains('sim') || n.contains('card')) {
+      return Icons.sim_card_outlined;
+    }
+    return Icons.category_outlined;
+  }
+
   Widget _buildCategoriesAndSearch() {
-    final responsive = context.responsive;
     final colors = context.appColors;
     return Container(
-      color: Theme.of(context).appBarTheme.backgroundColor,
-      padding: EdgeInsets.all(responsive.paddingMedium),
+      color: colors.canvas,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextField(
-            controller: _searchController,
-            focusNode: _searchFocus,
-            autofocus: true,
-            textInputAction: TextInputAction.done,
-            onSubmitted: _handleBarcodeScan,
-            style: TextStyle(fontSize: responsive.bodyMedium),
-            decoration: InputDecoration(
-              hintText: 'Scan barcode or search product...',
-              prefixIcon: const Icon(Icons.barcode_reader),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        _searchController.clear();
-                        _filterProducts();
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: colors.surface,
-              contentPadding: EdgeInsets.symmetric(
-                vertical: responsive.paddingSmall,
-                horizontal: responsive.paddingMedium,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(responsive.radiusMedium),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-          SizedBox(height: responsive.paddingMedium),
-          // The reload till sits ABOVE the categories, not inside them: a busy
-          // cashier topping up a phone finds it in one tap, and it adds the
-          // reload straight to the bill like any other line. The history chip
-          // shows the reload ledger without leaving the till.
-          Wrap(
-            spacing: responsive.paddingSmall,
-            runSpacing: responsive.paddingSmall,
+          // Top search bar row matching the reference design
+          Row(
             children: [
-              ActionChip(
-                avatar: const Icon(Icons.sim_card, size: 18),
-                label: Text(
-                  'Add Reload to Bill',
-                  style: TextStyle(
-                    fontSize: responsive.bodyMedium,
-                    fontWeight: FontWeight.bold,
+              Expanded(
+                child: Container(
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: colors.border),
+                    boxShadow: colors.cardShadow,
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    focusNode: _searchFocus,
+                    autofocus: true,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: _handleBarcodeScan,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: colors.textPrimary,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Search product or scan barcode...',
+                      hintStyle: TextStyle(
+                        fontSize: 13.5,
+                        color: colors.textTertiary,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: colors.textSecondary,
+                        size: 20,
+                      ),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: Icon(Icons.close_rounded,
+                                  size: 18, color: colors.textSecondary),
+                              onPressed: () {
+                                _searchController.clear();
+                                _filterProducts();
+                              },
+                            )
+                          : Icon(
+                              Icons.qr_code_scanner_rounded,
+                              size: 19,
+                              color: colors.textTertiary,
+                            ),
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 13,
+                        horizontal: 14,
+                      ),
+                    ),
                   ),
                 ),
-                tooltip: 'Top up a phone — the amount is added to this bill',
-                onPressed: _openReloadDialog,
               ),
-              ActionChip(
-                avatar: const Icon(Icons.history, size: 18),
-                label: Text(
-                  'Reload History',
-                  style: TextStyle(fontSize: responsive.bodyMedium),
+              const SizedBox(width: 10),
+              // Quick reload pill button (kept above categories for 1-tap access)
+              Tooltip(
+                message: 'Top up a phone — the amount is added to this bill',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: _openReloadDialog,
+                  child: Container(
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: colors.border),
+                      boxShadow: colors.cardShadow,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.sim_card_outlined,
+                          size: 18,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Reload',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                tooltip: "Show today's reload sales",
-                onPressed: _openReloadHistoryDialog,
+              ),
+              const SizedBox(width: 8),
+              Tooltip(
+                message: "Show today's reload sales",
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: _openReloadHistoryDialog,
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: colors.border),
+                      boxShadow: colors.cardShadow,
+                    ),
+                    child: Icon(
+                      Icons.history_rounded,
+                      size: 20,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
-          SizedBox(height: responsive.paddingMedium),
+          const SizedBox(height: 14),
+          // Tall horizontal supermarket category cards matching reference UI
           SizedBox(
-            height: responsive.buttonHeightMedium,
-            child: Consumer<CategoryProvider>(
-              builder: (context, categoryProvider, _) {
+            height: 88,
+            child: Consumer2<CategoryProvider, ProductProvider>(
+              builder: (context, categoryProvider, productProvider, _) {
+                final allProducts = productProvider.allProducts;
                 final categories = [
-                  {'id': 'All', 'name': 'All'},
-                  ...categoryProvider.categories
-                      .map((c) => {'id': c.id, 'name': c.name}),
+                  {
+                    'id': 'All',
+                    'name': 'All',
+                    'count': allProducts.length,
+                  },
+                  ...categoryProvider.categories.map((c) => {
+                        'id': c.id,
+                        'name': c.name,
+                        'count': allProducts
+                            .where((p) => p.categoryId == c.id)
+                            .length,
+                      }),
                 ];
 
-                return ListView.builder(
+                return ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: categories.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
                   itemBuilder: (context, index) {
                     final category = categories[index];
-                    final categoryId = category['id']!;
-                    final categoryName = category['name']!;
+                    final categoryId = category['id']! as String;
+                    final categoryName = category['name']! as String;
+                    final count = category['count']! as int;
                     final isSelected = _selectedCategory == categoryId ||
                         (_selectedCategory == null && categoryId == 'All');
 
-                    return Padding(
-                      padding: EdgeInsets.only(right: responsive.paddingSmall),
-                      child: FilterChip(
-                        selected: isSelected,
-                        label: Text(
-                          categoryName,
-                          style: TextStyle(
-                            fontSize: responsive.bodyMedium,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        setState(() {
+                          _selectedCategory = categoryId != 'All'
+                              ? categoryId
+                              : null;
+                        });
+                        context
+                            .read<ProductProvider>()
+                            .filterByCategory(categoryId);
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: 104,
+                        padding: const EdgeInsets.all(11),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? colors.primarySoft
+                              : colors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isSelected
+                                ? colors.primary.withValues(alpha: 0.35)
+                                : colors.border,
                           ),
+                          boxShadow: isSelected ? null : colors.cardShadow,
                         ),
-                        onSelected: (selected) {
-                          setState(() {
-                            _selectedCategory = selected && categoryId != 'All'
-                                ? categoryId
-                                : null;
-                          });
-                          context
-                              .read<ProductProvider>()
-                              .filterByCategory(categoryId);
-                        },
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Icon(
+                              _iconForCategory(categoryName),
+                              size: 23,
+                              color: isSelected
+                                  ? colors.onPrimarySoft
+                                  : colors.primary,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  categoryName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: isSelected
+                                        ? colors.onPrimarySoft
+                                        : colors.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  '$count item${count == 1 ? '' : 's'}',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: isSelected
+                                        ? colors.onPrimarySoft
+                                            .withValues(alpha: 0.8)
+                                        : colors.textTertiary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
@@ -2641,11 +3248,6 @@ class _PosScreenState extends State<PosScreen> {
     final colors = context.appColors;
     final responsive = context.responsive;
     final isAvailable = product.quantity > 0;
-    // Expiry warnings come from the item's closest stocked batch (the same
-    // product received on different dates has different lots), falling back
-    // to the product-level date if one was ever set. The card only turns red
-    // when EVERY remaining lot is already expired — mixed lots with a fresh
-    // one still on sale just show the "Exp:" badge.
     final prodProvider = context.read<ProductProvider>();
     final nextExpiry = prodProvider.soonestExpiryFor(product.id) ??
         (product.expiryDate as DateTime?);
@@ -2657,152 +3259,327 @@ class _PosScreenState extends State<PosScreen> {
     final isExpiringSoon =
         !isExpired && daysUntil != null && daysUntil >= 0 && daysUntil <= 7;
 
-    return GestureDetector(
-      onTap: () => _addProductToCart(product),
-      onLongPress: () => _showProductPreviewDialog(product),
-      child: Card(
-        elevation: isAvailable ? 2 : 0,
-        color: isExpired
-            ? colors.dangerSoft
-            : isExpiringSoon
-                ? colors.warningSoft
-                : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Product Image
-            Expanded(
-              flex: 2,
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color:
-                      isAvailable ? colors.primarySoft : colors.surfaceSunken,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(responsive.radiusSmall),
-                    topRight: Radius.circular(responsive.radiusSmall),
-                  ),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Product Image or Placeholder
-                    ProductImage(
-                      path: product.imagePath,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      cacheWidth: 400,
-                      placeholderIcon: Icons.image,
-                      placeholderColor:
-                          isAvailable ? colors.primary : colors.textSecondary,
-                      placeholderSize: responsive.iconLarge,
-                    ),
-                    if (isExpired)
-                      Container(
-                        color: colors.danger.withOpacity(0.5),
-                        child: Center(
-                          child: Text(
-                            'EXPIRED',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: responsive.bodyMedium,
-                            ),
-                          ),
-                        ),
-                      )
-                    else if (!isAvailable)
-                      Container(
-                        color: colors.overlayScrim,
-                        child: Center(
-                          child: Text(
-                            'OUT OF STOCK',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: responsive.bodySmall,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+    return Consumer<SalesProvider>(
+      builder: (context, salesProvider, _) {
+        // Match the standard cart line (non-reload, non-loose, non-box) so the
+        // card shows the live emerald border & (- qty +) stepper like the ref UI.
+        dynamic inCartLine;
+        for (final item in salesProvider.cartItems) {
+          if (item.product.id == product.id &&
+              item.isReload != true &&
+              item.loose != true &&
+              item.isBox != true) {
+            inCartLine = item;
+            break;
+          }
+        }
+        final isInCart = inCartLine != null;
+
+        return GestureDetector(
+          onTap: () => _addProductToCart(product),
+          onLongPress: () => _showProductPreviewDialog(product),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: isExpired
+                  ? colors.dangerSoft
+                  : colors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isInCart
+                    ? colors.primary
+                    : (isExpired
+                        ? colors.danger.withValues(alpha: 0.45)
+                        : (isExpiringSoon
+                            ? colors.accent
+                            : colors.border)),
+                width: isInCart ? 1.6 : 1,
               ),
+              boxShadow: colors.cardShadow,
             ),
-            // Product Info
-            Expanded(
-              flex: 2,
-              child: Padding(
-                padding: EdgeInsets.all(responsive.paddingSmall),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Product Name
-                    Text(
-                      product.name,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: responsive.bodyMedium,
-                        color: isExpired ? colors.danger : null,
-                        decoration:
-                            isExpired ? TextDecoration.lineThrough : null,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    // Price and Stock
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Product Image with rounded corners & optional promo/expiry pill
+                Expanded(
+                  flex: 5,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Stack(
+                      fit: StackFit.expand,
                       children: [
-                        Text(
-                          'Rs. ${product.sellingPrice.toStringAsFixed(2)}'
-                          '${product.soldByWeight ? ' /kg' : ''}',
-                          style: TextStyle(
-                            color: colors.primary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: responsive.bodyMedium,
+                        Container(
+                          color: isAvailable
+                              ? colors.surfaceMuted
+                              : colors.surfaceSunken,
+                          child: ProductImage(
+                            path: product.imagePath,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            cacheWidth: 400,
+                            placeholderIcon: Icons.shopping_bag_outlined,
+                            placeholderColor: isAvailable
+                                ? colors.primary.withValues(alpha: 0.65)
+                                : colors.textTertiary,
+                            placeholderSize: 34,
                           ),
                         ),
-                        SizedBox(height: responsive.paddingXSmall),
-                        if (isExpiringSoon)
-                          Text(
-                            'Exp: $daysUntil days',
-                            style: TextStyle(
-                              fontSize: responsive.bodyTiny,
-                              color: colors.warning,
-                              fontWeight: FontWeight.bold,
+                        if (isExpired)
+                          Container(
+                            color: colors.danger.withValues(alpha: 0.6),
+                            alignment: Alignment.center,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.danger,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Text(
+                                'EXPIRED',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 10.5,
+                                  letterSpacing: 0.6,
+                                ),
+                              ),
                             ),
                           )
-                        else
-                          Text(
-                            isAvailable
-                                ? 'Stock: ${product.soldByWeight ? '${MoneyCalculator.formatQty(product.quantity, byWeight: true)} kg' : product.stockLabel(product.quantity)}'
-                                : 'Out of Stock',
-                            style: TextStyle(
-                              fontSize: responsive.bodySmall,
-                              color: isAvailable
-                                  ? colors.textSecondary
-                                  : colors.danger,
-                              fontWeight: FontWeight.w500,
+                        else if (!isAvailable)
+                          Container(
+                            color: colors.overlayScrim,
+                            alignment: Alignment.center,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.textPrimary,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Text(
+                                'OUT OF STOCK',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 10,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (isExpiringSoon)
+                          Positioned(
+                            top: 8,
+                            left: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.accent,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                'Exp: ${daysUntil}d',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
                             ),
                           ),
                       ],
                     ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                // Product Name
+                Text(
+                  product.name,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    height: 1.25,
+                    color: isExpired ? colors.danger : colors.textPrimary,
+                    decoration:
+                        isExpired ? TextDecoration.lineThrough : null,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const Spacer(),
+                // Price on left + compact stock badge on right
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'Rs. ${product.sellingPrice.toStringAsFixed(2)}'
+                        '${product.soldByWeight ? '/kg' : ''}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      isAvailable
+                          ? (product.soldByWeight
+                              ? '${MoneyCalculator.formatQty(product.quantity, byWeight: true)}kg'
+                              : product.stockLabel(product.quantity))
+                          : '0',
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: isAvailable
+                            ? colors.textTertiary
+                            : colors.danger,
+                      ),
+                    ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 8),
+                // Soft mint "Add to Cart" button OR green (- qty +) stepper
+                if (isInCart)
+                  Container(
+                    height: 34,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: colors.primary.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _circleStepButton(
+                          icon: Icons.remove_rounded,
+                          color: colors.primary,
+                          onTap: () {
+                            final step =
+                                product.soldByWeight == true ? 0.25 : 1.0;
+                            final next = inCartLine.quantity - step;
+                            if (next > 0) {
+                              context
+                                  .read<SalesProvider>()
+                                  .updateCartItemQuantity(
+                                    inCartLine.id,
+                                    next,
+                                  );
+                            } else {
+                              context
+                                  .read<SalesProvider>()
+                                  .removeFromCart(inCartLine.id);
+                            }
+                          },
+                        ),
+                        Expanded(
+                          child: Text(
+                            product.soldByWeight == true
+                                ? MoneyCalculator.formatQty(
+                                    inCartLine.quantity,
+                                    byWeight: true,
+                                  )
+                                : MoneyCalculator.formatQty(
+                                    inCartLine.quantity,
+                                  ),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        _circleStepButton(
+                          icon: Icons.add_rounded,
+                          color: colors.primary,
+                          onTap: () {
+                            final step =
+                                product.soldByWeight == true ? 0.25 : 1.0;
+                            context
+                                .read<SalesProvider>()
+                                .updateCartItemQuantity(
+                                  inCartLine.id,
+                                  inCartLine.quantity + step,
+                                );
+                          },
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  SizedBox(
+                    width: double.infinity,
+                    height: 34,
+                    child: Material(
+                      color: isAvailable && !isExpired
+                          ? colors.primarySoft
+                          : colors.surfaceSunken,
+                      borderRadius: BorderRadius.circular(10),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => _addProductToCart(product),
+                        child: Center(
+                          child: Text(
+                            isExpired
+                                ? 'Expired'
+                                : (!isAvailable ? 'Out of Stock' : 'Add to Cart'),
+                            style: TextStyle(
+                              fontSize: responsive.bodySmall,
+                              fontWeight: FontWeight.w700,
+                              color: isAvailable && !isExpired
+                                  ? colors.onPrimarySoft
+                                  : colors.textTertiary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
+  Widget _circleStepButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) =>
+      Material(
+        color: color,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 26,
+            height: 26,
+            child: Icon(icon, color: Colors.white, size: 16),
+          ),
+        ),
+      );
+
   Widget _buildCartSection() {
     final colors = context.appColors;
-    final responsive = context.responsive;
-    final compactHeader = responsive.isTablet || responsive.isMobile;
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -2812,155 +3589,117 @@ class _PosScreenState extends State<PosScreen> {
       ),
       child: Column(
         children: [
-          // ── Cart Header ────────────────────────────────
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: responsive.paddingMedium,
-              vertical: responsive.paddingSmall,
+          // ── Crisp White Bill Header (reference style) ──
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 16, 10),
+            child: Consumer2<SalesProvider, CustomerProvider>(
+              builder: (context, salesProvider, custProv, _) {
+                String customerLabel = 'Walk-in Customer';
+                if (_selectedCustomerId != null) {
+                  for (final c in custProv.customers) {
+                    if (c.id == _selectedCustomerId) {
+                      customerLabel = c.name;
+                      break;
+                    }
+                  }
+                }
+                return Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Current Bill',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                              color: colors.textPrimary,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            '$customerLabel  ·  ${salesProvider.cartItems.length} item${salesProvider.cartItems.length == 1 ? '' : 's'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Tooltip(
+                      message: 'Reload history',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: _openReloadHistoryDialog,
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: colors.surfaceMuted,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Icon(
+                            Icons.history_rounded,
+                            size: 19,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
-            color: colors.primary,
-            child: Row(
-              children: [
-                const Icon(Icons.shopping_cart, color: Colors.white, size: 22),
-                const SizedBox(width: 10),
-                Text(
-                  compactHeader ? 'Cart' : 'Shopping Cart',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Consumer<SalesProvider>(
-                  builder: (context, provider, _) => Text(
-                    compactHeader
-                        ? '· ${provider.cartItems.length}'
-                        : '· ${provider.cartItems.length} item${provider.cartItems.length == 1 ? '' : 's'}',
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+          ),
+          // ── Segmented Supermarket Quick Actions (Bag / Bag Use / Reload) ──
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: colors.surfaceMuted,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: colors.border),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _cartModePill(
+                      icon: Icons.shopping_bag_rounded,
+                      label: 'Bag',
+                      tooltip: 'Add a shopping bag to the bill',
+                      onTap: _showBagDialog,
+                      active: true,
                     ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                if (compactHeader)
-                  IconButton(
-                    tooltip: 'Add a bag to the bill',
-                    onPressed: _showBagDialog,
-                    icon: const Icon(
-                      Icons.shopping_bag,
-                      size: 18,
-                    ),
-                    color: Colors.white,
-                    visualDensity: VisualDensity.compact,
-                    constraints:
-                        const BoxConstraints.tightFor(width: 32, height: 32),
-                  )
-                else
-                  Tooltip(
-                    message: 'Add a bag to the bill',
-                    child: TextButton.icon(
-                      onPressed: _showBagDialog,
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      icon: const Icon(Icons.shopping_bag, size: 16),
-                      label: const Text(
-                        'Bag',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: _cartModePill(
+                      icon: Icons.shopping_bag_outlined,
+                      label: 'Bag Use',
+                      tooltip: 'Bags taken for shop use (no bill)',
+                      onTap: _showBagUseDialog,
                     ),
                   ),
-                if (compactHeader)
-                  IconButton(
-                    tooltip: 'Bags taken for shop use (counted, no bill)',
-                    onPressed: _showBagUseDialog,
-                    icon: const Icon(
-                      Icons.shopping_bag_outlined,
-                      size: 18,
-                    ),
-                    color: Colors.white,
-                    visualDensity: VisualDensity.compact,
-                    constraints:
-                        const BoxConstraints.tightFor(width: 32, height: 32),
-                  )
-                else
-                  Tooltip(
-                    message: 'Bags taken for shop use (counted, no bill)',
-                    child: TextButton.icon(
-                      onPressed: _showBagUseDialog,
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      icon: const Icon(Icons.shopping_bag_outlined, size: 16),
-                      label: const Text(
-                        'Bag Use',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: _cartModePill(
+                      icon: Icons.sim_card_outlined,
+                      label: 'Reload',
+                      tooltip: 'Add a mobile reload to this bill',
+                      onTap: _openReloadDialog,
                     ),
                   ),
-                if (compactHeader)
-                  IconButton(
-                    tooltip: 'Reload history',
-                    onPressed: _openReloadHistoryDialog,
-                    icon: const Icon(Icons.history, size: 18),
-                    color: Colors.white,
-                    visualDensity: VisualDensity.compact,
-                    constraints:
-                        const BoxConstraints.tightFor(width: 32, height: 32),
-                  )
-                else
-                  Tooltip(
-                    message: 'Reload history',
-                    child: TextButton.icon(
-                      onPressed: _openReloadHistoryDialog,
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      icon: const Icon(Icons.history, size: 16),
-                      label: const Text(
-                        'Reloads',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                const Spacer(),
-                Consumer<SalesProvider>(
-                  builder: (context, provider, _) => Flexible(
-                    child: Text(
-                      MoneyCalculator.formatCurrency(provider.total),
-                      textAlign: TextAlign.right,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           // ── Cart Items (scrollable list only) ──────────
@@ -2974,6 +3713,53 @@ class _PosScreenState extends State<PosScreen> {
             child: _buildPaymentSection(),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _cartModePill({
+    required IconData icon,
+    required String label,
+    required String tooltip,
+    required VoidCallback onTap,
+    bool active = false,
+  }) {
+    final colors = context.appColors;
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: Container(
+          height: 32,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active ? colors.primarySoft : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 14,
+                color: active ? colors.onPrimarySoft : colors.textSecondary,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: active ? colors.onPrimarySoft : colors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -3043,197 +3829,230 @@ class _PosScreenState extends State<PosScreen> {
   Widget _buildCartItemTile(dynamic cartItem, BuildContext context) {
     final colors = context.appColors;
     final responsive = context.responsive;
-    return Card(
-      margin: EdgeInsets.symmetric(
-        vertical: responsive.paddingXSmall,
-        horizontal: 0,
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
       ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: responsive.paddingXSmall,
-          horizontal: responsive.paddingSmall,
-        ),
-        // One short row per line. The previous two-row layout (70px image plus
-        // a stepper row) was so tall that only one or two lines fitted and the
-        // cashier had to scroll to read the bill; a compact row keeps the whole
-        // cart in view.
-        child: Row(
-          children: [
-            // Small thumbnail
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: colors.surfaceMuted,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: colors.border),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(3),
-                child: ProductImage(
-                  path: cartItem.product.imagePath,
-                  fit: BoxFit.cover,
-                  width: 44,
-                  height: 44,
-                  cacheWidth: 88,
-                  placeholderIcon: Icons.image_not_supported_outlined,
-                  placeholderColor: colors.textTertiary,
-                  placeholderSize: 20,
-                ),
+      child: Row(
+        children: [
+          // Rounded thumbnail matching the reference order list
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: colors.surfaceMuted,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: ProductImage(
+                path: cartItem.product.imagePath,
+                fit: BoxFit.cover,
+                width: 48,
+                height: 48,
+                cacheWidth: 96,
+                placeholderIcon: Icons.shopping_bag_outlined,
+                placeholderColor: colors.primary.withValues(alpha: 0.6),
+                placeholderSize: 22,
               ),
             ),
-            SizedBox(width: responsive.paddingSmall),
-            // Name + unit price
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    cartItem.product.name,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: responsive.bodyMedium,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    'Rs. ${cartItem.unitPrice.toStringAsFixed(2)}'
-                    '${cartItem.product.soldByWeight ? ' /kg' : cartItem.loose ? ' /pc' : cartItem.isBox ? ' /box' : ''}',
-                    style: TextStyle(
-                      fontSize: responsive.bodySmall,
-                      color: colors.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(width: responsive.paddingXSmall),
-            // Quantity stepper. A reload line is a fixed value against a
-            // batch, so it shows a short label instead of +/- controls.
-            if (cartItem.isReload == true)
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
-                  'Reload',
+          ),
+          const SizedBox(width: 10),
+          // Name + price / qty row
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  cartItem.product.name,
                   style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: colors.textSecondary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                    color: colors.textPrimary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              )
-            else
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _compactCartQtyButton(
-                    context,
-                    Icons.remove,
-                    () {
-                      final step = cartItem.product.soldByWeight ? 0.25 : 1.0;
-                      if (cartItem.quantity - step > 0) {
-                        context.read<SalesProvider>().updateCartItemQuantity(
-                              cartItem.id,
-                              cartItem.quantity - step,
-                            );
-                      } else {
-                        // At the minimum quantity, minus removes the line.
-                        context
-                            .read<SalesProvider>()
-                            .removeFromCart(cartItem.id);
-                      }
-                    },
-                  ),
-                  InkWell(
-                    onTap: cartItem.product.soldByWeight
-                        ? () async {
-                            final w = await _promptWeight(cartItem.product);
-                            if (w != null) {
-                              await context
-                                  .read<SalesProvider>()
-                                  .updateCartItemQuantity(cartItem.id, w);
-                            }
-                          }
-                        : null,
-                    child: Container(
-                      alignment: Alignment.center,
-                      constraints: const BoxConstraints(minWidth: 40),
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    Flexible(
                       child: Text(
-                        _cartLineQtyLabel(cartItem),
+                        'Rs. ${cartItem.unitPrice.toStringAsFixed(2)}'
+                        '${cartItem.product.soldByWeight ? '/kg' : cartItem.loose ? '/pc' : cartItem.isBox ? '/box' : ''}',
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: responsive.bodyMedium,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: colors.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${_cartLineQtyLabel(cartItem)}×',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          // Quantity stepper & line total
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Rs. ${cartItem.total.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12.5,
+                  color: colors.primary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              if (cartItem.isReload == true)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'Reload',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: colors.onPrimarySoft,
+                    ),
+                  ),
+                )
+              else
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _compactCartQtyButton(
+                      context,
+                      Icons.remove_rounded,
+                      () {
+                        final step =
+                            cartItem.product.soldByWeight ? 0.25 : 1.0;
+                        if (cartItem.quantity - step > 0) {
+                          context.read<SalesProvider>().updateCartItemQuantity(
+                                cartItem.id,
+                                cartItem.quantity - step,
+                              );
+                        } else {
+                          context
+                              .read<SalesProvider>()
+                              .removeFromCart(cartItem.id);
+                        }
+                      },
+                    ),
+                    InkWell(
+                      onTap: cartItem.product.soldByWeight
+                          ? () async {
+                              final w = await _promptWeight(cartItem.product);
+                              if (w != null) {
+                                await context
+                                    .read<SalesProvider>()
+                                    .updateCartItemQuantity(cartItem.id, w);
+                              }
+                            }
+                          : null,
+                      child: Container(
+                        alignment: Alignment.center,
+                        constraints: const BoxConstraints(minWidth: 26),
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: Text(
+                          MoneyCalculator.formatQty(
+                            cartItem.quantity,
+                            byWeight: cartItem.product.soldByWeight == true,
+                          ),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: responsive.bodySmall,
+                            color: colors.textPrimary,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  _compactCartQtyButton(
-                    context,
-                    Icons.add,
-                    () {
-                      final step = cartItem.product.soldByWeight ? 0.25 : 1.0;
-                      context.read<SalesProvider>().updateCartItemQuantity(
-                            cartItem.id,
-                            cartItem.quantity + step,
-                          );
-                    },
-                  ),
-                ],
-              ),
-            SizedBox(width: responsive.paddingXSmall),
-            Text(
-              'Rs. ${cartItem.total.toStringAsFixed(2)}',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: responsive.bodyMedium,
-                color: colors.primary,
-              ),
-            ),
-            SizedBox(width: responsive.paddingXSmall),
-            // Big, easy-to-hit remove control for touch screens — deletes the
-            // whole line from the cart.
-            Material(
-              color: colors.danger.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(8),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: () {
-                  context.read<SalesProvider>().removeFromCart(cartItem.id);
-                },
-                child: Padding(
-                  padding: EdgeInsets.all(6),
-                  child: Icon(
-                    Icons.delete_outline,
-                    color: colors.danger,
-                    size: 20,
-                  ),
+                    _compactCartQtyButton(
+                      context,
+                      Icons.add_rounded,
+                      () {
+                        final step =
+                            cartItem.product.soldByWeight ? 0.25 : 1.0;
+                        context.read<SalesProvider>().updateCartItemQuantity(
+                              cartItem.id,
+                              cartItem.quantity + step,
+                            );
+                      },
+                    ),
+                    const SizedBox(width: 4),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => context
+                          .read<SalesProvider>()
+                          .removeFromCart(cartItem.id),
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: colors.dangerSoft,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          Icons.close_rounded,
+                          color: colors.danger,
+                          size: 14,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  /// Compact +/- stepper used in the cart rows so a line stays one short row
-  /// tall and more of the bill is visible at once.
+  /// Compact green pill +/- stepper used inside cart item cards.
   Widget _compactCartQtyButton(
     BuildContext context,
     IconData icon,
     VoidCallback onPressed,
   ) {
-    return IconButton(
-      icon: Icon(icon),
-      iconSize: 18,
-      visualDensity: VisualDensity.compact,
-      padding: EdgeInsets.zero,
-      splashRadius: 18,
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-      onPressed: onPressed,
+    final colors = context.appColors;
+    return Material(
+      color: colors.primarySoft,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onPressed,
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: Icon(icon, size: 14, color: colors.onPrimarySoft),
+        ),
+      ),
     );
   }
 
@@ -3437,21 +4256,66 @@ class _PosScreenState extends State<PosScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      'TOTAL DUE',
+                      'Sub Total',
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
                         color: colors.textSecondary,
-                        letterSpacing: 1,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '$currency ${salesProvider.subtotal.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              if (salesProvider.totalDiscount > 0) ...[
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Discount',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '-$currency ${salesProvider.totalDiscount.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: colors.danger,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Total Amount',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: colors.textPrimary,
                       ),
                     ),
                   ),
                   Text(
                     '$currency ${total.toStringAsFixed(2)}',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 21,
                       fontWeight: FontWeight.w900,
-                      color: colors.primary,
+                      color: colors.textPrimary,
                     ),
                   ),
                 ],
@@ -3482,17 +4346,18 @@ class _PosScreenState extends State<PosScreen> {
                     children: [
                       Text(
                         'Paid $currency ${received.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontSize: 13,
+                        style: TextStyle(
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w600,
+                          color: colors.textSecondary,
                         ),
                       ),
                       const Spacer(),
                       Text(
                         'Change: $currency ${change.toStringAsFixed(2)}',
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
                           color:
                               isValidPayment ? colors.success : colors.danger,
                         ),
@@ -3501,23 +4366,27 @@ class _PosScreenState extends State<PosScreen> {
                   ),
                 ),
               const SizedBox(height: 10),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  backgroundColor: colors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+              SizedBox(
+                height: 48,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                ),
-                onPressed: salesProvider.cartItems.isEmpty
-                    ? null
-                    : () => unawaited(_confirmSale()),
-                icon: const Icon(Icons.point_of_sale, size: 22),
-                label: Text(
-                  'Pay  ·  $currency ${total.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                  onPressed: salesProvider.cartItems.isEmpty
+                      ? null
+                      : () => unawaited(_confirmSale()),
+                  icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+                  label: Text(
+                    'Complete Sale  ·  $currency ${total.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -3526,6 +4395,13 @@ class _PosScreenState extends State<PosScreen> {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: colors.surfaceMuted,
+                        foregroundColor: colors.textPrimary,
+                        side: BorderSide(color: colors.border),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        shape: const StadiumBorder(),
+                      ),
                       onPressed: salesProvider.cartItems.isEmpty
                           ? null
                           : () {
@@ -3534,26 +4410,39 @@ class _PosScreenState extends State<PosScreen> {
                                   isSuccess: true);
                               _clearForm();
                             },
-                      icon: const Icon(Icons.pause, size: 18),
+                      icon: const Icon(Icons.pause_rounded, size: 17),
                       label: Text(
                         'Hold Bill',
-                        style: TextStyle(fontSize: responsive.bodySmall),
+                        style: TextStyle(
+                          fontSize: responsive.bodySmall,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: colors.surfaceMuted,
+                        foregroundColor: colors.danger,
+                        side: BorderSide(color: colors.border),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        shape: const StadiumBorder(),
+                      ),
                       onPressed: salesProvider.cartItems.isEmpty
                           ? null
                           : () {
                               salesProvider.clearCart();
                               _clearForm();
                             },
-                      icon: const Icon(Icons.delete_outline, size: 18),
+                      icon: const Icon(Icons.delete_outline_rounded, size: 17),
                       label: Text(
                         'Clear',
-                        style: TextStyle(fontSize: responsive.bodySmall),
+                        style: TextStyle(
+                          fontSize: responsive.bodySmall,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

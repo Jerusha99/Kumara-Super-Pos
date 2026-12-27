@@ -72,17 +72,22 @@ class _AppCardState extends State<AppCard> {
             : Color.alphaBlend(accent.withValues(alpha: 0.06), colors.surface));
 
     final borderColor = widget.selected && accent != null
-        ? accent.withValues(alpha: 0.45)
-        : (accent != null
-            ? accent.withValues(alpha: 0.28)
-            : colors.border);
+        ? accent.withValues(alpha: 0.55)
+        : (widget.selected
+            ? colors.primary
+            : (accent != null
+                ? accent.withValues(alpha: 0.28)
+                : colors.border));
 
     final decoration = BoxDecoration(
       color: surface,
       borderRadius: widget.borderRadius ?? AppRadius.cardRadius,
       border: widget.showBorder
           ? Border.all(
-              color: lifted ? colors.borderStrong : borderColor,
+              color: lifted
+                  ? (widget.selected ? colors.primary : colors.primary.withValues(alpha: 0.4))
+                  : borderColor,
+              width: widget.selected ? 1.5 : 1,
             )
           : null,
       boxShadow: lifted ? colors.cardShadowHover : colors.cardShadow,

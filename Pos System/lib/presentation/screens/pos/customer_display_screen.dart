@@ -620,12 +620,12 @@ class _CustomerDisplayScreenState extends State<CustomerDisplayScreen> {
     return Container(
       width: width,
       decoration: const BoxDecoration(
-        // A deep blue gradient so the white type reads clearly,
+        // A deep emerald gradient so the white type reads clearly,
         // whatever the app's light / dark setting is.
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF243DB3), Color(0xFF171B39)],
+          colors: [Color(0xFF0A9D3F), Color(0xFF066E2B)],
         ),
       ),
       child: Stack(

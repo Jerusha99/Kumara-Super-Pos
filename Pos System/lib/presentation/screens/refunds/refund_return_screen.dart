@@ -95,7 +95,7 @@ class _RefundReturnScreenState extends State<RefundReturnScreen> {
           flexibleSpace: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFFCB2D3E), Color(0xFFEF473A)],
+                colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
               ),
             ),
           ),

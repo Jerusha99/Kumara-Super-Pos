@@ -133,7 +133,7 @@ class _GrnScreenState extends State<GrnScreen>
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF134E5E), Color(0xFF71B280)],
+              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
             ),
           ),
         ),

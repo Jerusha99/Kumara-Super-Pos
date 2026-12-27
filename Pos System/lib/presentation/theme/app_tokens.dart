@@ -36,15 +36,14 @@ abstract final class AppSpacing {
 // ---------------------------------------------------------------------------
 
 abstract final class AppRadius {
-  static const double xs = 6;
-  static const double sm = 8;
-  static const double md = 12;
+  static const double xs = 8;
+  static const double sm = 10;
+  static const double md = 14;
 
-  /// THE card radius. Matches the radius already used by the existing
-  /// `ThemeProvider` card theme (16) so old and new surfaces line up.
-  static const double lg = 16;
+  /// THE card radius — crisp rounded surfaces inspired by the modern POS UI.
+  static const double lg = 18;
 
-  static const double xl = 20;
+  static const double xl = 22;
   static const double pill = 999;
 
   static const BorderRadius cardRadius = BorderRadius.all(Radius.circular(lg));
@@ -75,10 +74,10 @@ abstract final class AppSizes {
   /// Minimum click target. POS terminals are touch screens.
   static const double minTapTarget = 44;
 
-  static const double topBarHeight = 60;
+  static const double topBarHeight = 64;
 
-  static const double sidebarExpanded = 236;
-  static const double sidebarCollapsed = 64;
+  static const double sidebarExpanded = 244;
+  static const double sidebarCollapsed = 72;
 
   static const double kpiIconChip = 36;
   static const double statusDot = 8;

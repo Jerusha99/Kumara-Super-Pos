@@ -66,29 +66,51 @@ class AppConfirmDialog extends StatelessWidget {
     return AlertDialog(
       backgroundColor: colors.surface,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      contentPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
+      titlePadding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.xxs,
+      ),
       shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.cardRadius,
+        borderRadius: BorderRadius.circular(22),
         side: BorderSide(color: colors.border),
       ),
-      icon: icon == null
-          ? null
-          : Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: destructive ? colors.dangerSoft : colors.primarySoft,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: accent, size: 22),
-            ),
-      title: Text(title, style: t.h3, textAlign: TextAlign.center),
-      content: Text(message, style: t.body, textAlign: TextAlign.center),
+      icon: Container(
+        width: 56,
+        height: 56,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: destructive ? colors.dangerSoft : colors.primarySoft,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon ??
+              (destructive
+                  ? Icons.warning_amber_rounded
+                  : Icons.check_circle_outline_rounded),
+          color: accent,
+          size: 28,
+        ),
+      ),
+      title: Text(title, style: t.h2, textAlign: TextAlign.center),
+      content: Text(
+        message,
+        style: t.body.copyWith(height: 1.45),
+        textAlign: TextAlign.center,
+      ),
       actionsPadding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
+        AppSpacing.lg,
         0,
-        AppSpacing.md,
-        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.lg,
       ),
       actions: [
         Row(
@@ -97,16 +119,16 @@ class AppConfirmDialog extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: () => Navigator.of(context).pop(false),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: colors.textSecondary,
-                  side: BorderSide(color: colors.borderStrong),
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.sm + 2,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppRadius.controlRadius,
-                  ),
+                  backgroundColor: colors.surfaceMuted,
+                  foregroundColor: colors.textPrimary,
+                  side: BorderSide(color: colors.border),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: const StadiumBorder(),
                 ),
-                child: Text(cancelLabel),
+                child: Text(
+                  cancelLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -116,14 +138,14 @@ class AppConfirmDialog extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   backgroundColor: accent,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.sm + 2,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppRadius.controlRadius,
-                  ),
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: const StadiumBorder(),
                 ),
-                child: Text(confirmLabel),
+                child: Text(
+                  confirmLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ),
           ],

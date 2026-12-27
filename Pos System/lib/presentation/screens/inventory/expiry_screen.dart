@@ -111,7 +111,7 @@ class _ExpiryScreenState extends State<ExpiryScreen> {
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFFB24592), Color(0xFFF15F79)],
+              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
             ),
           ),
         ),

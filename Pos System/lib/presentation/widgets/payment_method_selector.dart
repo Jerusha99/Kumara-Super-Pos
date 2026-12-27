@@ -77,18 +77,20 @@ class _PaymentMethodSelectorState extends State<PaymentMethodSelector> {
       canRequestFocus: false,
       onKeyEvent: _onKeyEvent,
       child: SizedBox(
-        width: widget.width,
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        width: widget.width ?? double.infinity,
+        child: Row(
           children: [
-            for (final method in _methods)
-              PaymentMethodCard(
-                method: method,
-                focusNode: _nodeFor(method),
-                isSelected: widget.selectedMethod == method,
-                onTap: () => widget.onMethodSelected?.call(method),
+            for (var i = 0; i < _methods.length; i++) ...[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(
+                child: PaymentMethodCard(
+                  method: _methods[i],
+                  focusNode: _nodeFor(_methods[i]),
+                  isSelected: widget.selectedMethod == _methods[i],
+                  onTap: () => widget.onMethodSelected?.call(_methods[i]),
+                ),
               ),
+            ],
           ],
         ),
       ),
@@ -228,32 +230,41 @@ class PaymentMethodCard extends StatelessWidget {
     return InkWell(
       focusNode: focusNode,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? method.color.withOpacity(0.12) : colors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? method.color : colors.border,
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(method.icon, color: method.color, size: 20),
-            const SizedBox(width: 8),
-            Text(
-              method.displayName,
-              style: TextStyle(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? method.color : colors.textPrimary,
+      borderRadius: BorderRadius.circular(14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            width: double.infinity,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isSelected ? colors.primarySoft : colors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isSelected ? colors.primary : colors.border,
+                width: isSelected ? 1.5 : 1,
               ),
             ),
-          ],
-        ),
+            child: Icon(
+              method.icon,
+              color: isSelected ? colors.onPrimarySoft : colors.textPrimary,
+              size: 22,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            method.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              color: isSelected ? colors.onPrimarySoft : colors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }

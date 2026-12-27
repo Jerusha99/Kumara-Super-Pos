@@ -272,7 +272,7 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF0F9D58), Color(0xFF2BB673)],
+              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
             ),
           ),
         ),

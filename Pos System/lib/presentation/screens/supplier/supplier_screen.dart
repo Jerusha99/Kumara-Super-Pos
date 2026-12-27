@@ -41,7 +41,7 @@ class _SupplierScreenState extends State<SupplierScreen> {
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF396AFc), Color(0xFF2948ff)],
+              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
             ),
           ),
         ),

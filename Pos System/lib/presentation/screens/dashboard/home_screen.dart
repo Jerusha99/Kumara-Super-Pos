@@ -27,6 +27,7 @@ import '../../providers/wastage_provider.dart';
 import '../../shell/app_sidebar.dart';
 import '../../shell/app_top_bar.dart';
 import '../../shell/command_palette.dart';
+import '../../components/confirm_dialog.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_tokens.dart';
 import '../../widgets/custom_widgets.dart';
@@ -231,17 +232,13 @@ class _HomeScreenState extends State<HomeScreen>
                 vertical: 18,
               ),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF0F7B6F), Color(0xFF2FB28C)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: colors.primary,
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: colors.primary.withOpacity(0.35),
-                    blurRadius: 26,
-                    offset: const Offset(0, 12),
+                    color: colors.primary.withValues(alpha: 0.28),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
                   ),
                 ],
               ),
@@ -519,30 +516,19 @@ class _HomeScreenState extends State<HomeScreen>
       ];
 
   Future<void> _handleLogout() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to logout?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: context.appColors.danger,
-            ),
-            child: const Text('Logout'),
-          ),
-        ],
-      ),
+    final confirmed = await AppConfirmDialog.show(
+      context,
+      title: 'Logout',
+      message: 'Are you sure you want to sign out of this POS session?',
+      confirmLabel: 'Logout',
+      cancelLabel: 'Stay Signed In',
+      destructive: true,
+      icon: Icons.logout_rounded,
     );
 
-    if (confirmed ?? false) {
+    if (confirmed && mounted) {
+      await context.read<AuthProvider>().logout();
       if (mounted) {
-        await context.read<AuthProvider>().logout();
         Navigator.of(context).pushReplacementNamed('/login');
       }
     }
@@ -603,6 +589,8 @@ class _HomeScreenState extends State<HomeScreen>
                             collapsed: collapsed,
                             onToggleCollapsed: _toggleSidebar,
                             onSelect: _handleNavigation,
+                            userName: user?.fullName ?? user?.username ?? 'User',
+                            onLogout: _handleLogout,
                           ),
                           Expanded(
                             child: Column(
@@ -886,15 +874,11 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen>
       padding: const EdgeInsets.all(20),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0F7B6F), Color(0xFF2FB28C)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: colors.primary,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: colors.primary.withOpacity(0.28),
+            color: colors.primary.withValues(alpha: 0.24),
             blurRadius: 22,
             offset: const Offset(0, 10),
           ),

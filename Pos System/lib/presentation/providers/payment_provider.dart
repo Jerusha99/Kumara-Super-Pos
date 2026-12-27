@@ -17,22 +17,22 @@ extension PaymentMethodExtension on PaymentMethod {
   IconData get icon {
     switch (this) {
       case PaymentMethod.cash:
-        return Icons.money;
+        return Icons.payments_outlined;
       case PaymentMethod.card:
-        return Icons.credit_card;
+        return Icons.credit_card_rounded;
       case PaymentMethod.split:
-        return Icons.account_balance_wallet;
+        return Icons.account_balance_wallet_outlined;
     }
   }
 
   Color get color {
     switch (this) {
       case PaymentMethod.cash:
-        return Colors.green;
+        return const Color(0xFF0A9D3F);
       case PaymentMethod.card:
-        return Colors.blue;
+        return const Color(0xFF0A9D3F);
       case PaymentMethod.split:
-        return Colors.orange;
+        return const Color(0xFF0A9D3F);
     }
   }
 

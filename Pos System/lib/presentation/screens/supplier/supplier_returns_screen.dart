@@ -130,7 +130,7 @@ class _SupplierReturnsScreenState extends State<SupplierReturnsScreen> {
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFFED8F03), Color(0xFFF6B93B)],
+              colors: [Color(0xFF0A9D3F), Color(0xFF087530)],
             ),
           ),
         ),

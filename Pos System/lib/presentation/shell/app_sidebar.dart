@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/settings_provider.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
 
@@ -16,12 +19,9 @@ class SidebarSection {
 
 /// The navigation rail for the POS shell.
 ///
-/// Admin screens are grouped into Dashboard / Sales / Inventory / Finance /
-/// System; cashier screens into Dashboard / Sales / Inventory / Account. The
-/// selection state lives in the shell; this widget only renders.
-///
-/// Collapsed mode shows icons only (with tooltips), expanded shows icon +
-/// label at 44px tap height.
+/// Styled in the crisp white + emerald pill aesthetic: pure white sidebar with
+/// hairline right border, solid emerald pill for the active screen, soft mint
+/// hover states, user pill chip(s) and logout at the bottom.
 class AppSidebar extends StatelessWidget {
   const AppSidebar({
     super.key,
@@ -32,6 +32,8 @@ class AppSidebar extends StatelessWidget {
     required this.onSelect,
     required this.collapsed,
     required this.onToggleCollapsed,
+    this.userName,
+    this.onLogout,
   });
 
   final bool isAdmin;
@@ -41,13 +43,10 @@ class AppSidebar extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final bool collapsed;
   final VoidCallback onToggleCollapsed;
+  final String? userName;
+  final VoidCallback? onLogout;
 
   /// ---- Single source of truth for the shell's screens ----
-  ///
-  /// The screen labels/icons live here (not in `home_screen.dart`) so the
-  /// sidebar groups, the Ctrl+K palette and the shell body can never drift
-  /// apart. Adding a screen means adding it here; a missing or duplicate group
-  /// index fails loudly via [coversEveryScreen] and the accompanying test.
   static const adminLabels = <String>[
     'Dashboard',
     'POS',
@@ -72,32 +71,29 @@ class AppSidebar extends StatelessWidget {
   ];
 
   static const adminIcons = <IconData>[
-    Icons.dashboard,
-    Icons.point_of_sale,
-    Icons.inventory_2,
-    Icons.assignment_turned_in,
-    Icons.view_agenda,
-    Icons.event_busy,
-    Icons.local_shipping,
-    Icons.business,
+    Icons.grid_view_rounded,
+    Icons.point_of_sale_rounded,
+    Icons.inventory_2_outlined,
+    Icons.assignment_turned_in_outlined,
+    Icons.layers_outlined,
+    Icons.event_busy_outlined,
+    Icons.local_shipping_outlined,
+    Icons.storefront_outlined,
     Icons.assignment_return_outlined,
-    Icons.assignment_return,
-    Icons.people,
-    Icons.receipt_long,
-    Icons.delete_sweep,
-    Icons.factory,
-    Icons.sim_card,
-    Icons.assessment,
-    Icons.settings,
-    Icons.shopping_bag,
-    Icons.history,
-    Icons.calendar_month,
+    Icons.replay_circle_filled_outlined,
+    Icons.people_outline_rounded,
+    Icons.receipt_long_outlined,
+    Icons.delete_outline_rounded,
+    Icons.factory_outlined,
+    Icons.sim_card_outlined,
+    Icons.bar_chart_rounded,
+    Icons.settings_outlined,
+    Icons.shopping_bag_outlined,
+    Icons.history_rounded,
+    Icons.calendar_month_outlined,
   ];
 
-  /// The cashier's menu. **Activity Log and Sales by Day are deliberately
-  /// absent**: the activity log is the shop's audit trail (it shows what every
-  /// user did, including other cashiers) and Sales by Day is the owner's daily
-  /// takings — neither belongs in a cashier's reach.
+  /// The cashier's menu. Activity Log and Sales by Day are deliberately absent.
   static const cashierLabels = <String>[
     'Dashboard',
     'POS',
@@ -113,44 +109,38 @@ class AppSidebar extends StatelessWidget {
   ];
 
   static const cashierIcons = <IconData>[
-    Icons.dashboard,
-    Icons.point_of_sale,
-    Icons.receipt_long,
-    Icons.inventory_2,
-    Icons.assignment_turned_in,
-    Icons.event_busy,
-    Icons.assignment_return,
-    Icons.receipt_long,
-    Icons.sim_card,
-    Icons.delete_sweep,
-    Icons.person,
+    Icons.grid_view_rounded,
+    Icons.point_of_sale_rounded,
+    Icons.receipt_long_outlined,
+    Icons.inventory_2_outlined,
+    Icons.assignment_turned_in_outlined,
+    Icons.event_busy_outlined,
+    Icons.replay_circle_filled_outlined,
+    Icons.receipt_outlined,
+    Icons.sim_card_outlined,
+    Icons.delete_outline_rounded,
+    Icons.person_outline_rounded,
   ];
 
-  /// Admin screen groups. Indices into [adminLabels]; every index must appear
-  /// exactly once (enforced by `navigation_sections_test.dart`).
+  /// Admin screen groups. Indices into [adminLabels].
   static const adminSections = <SidebarSection>[
     SidebarSection('Dashboard', [0]),
-    SidebarSection('Sales', [1, 7, 8, 10, 9]), // POS, Suppliers, Supplier
-    // Returns, Customers, Refunds
-    SidebarSection('Inventory', [2, 3, 4, 5, 6, 13, 17]), // Inventory, GRN,
-    // Batches, Expiry, Purchase Orders, Production, Shopping Bags
-    SidebarSection('Finance', [11, 12, 14, 15, 19]), // Expenses, Wastage,
-    // Reload, Reports, Sales by Day
-    SidebarSection('System', [16, 18]), // Settings, Activity Log
+    SidebarSection('Sales', [1, 7, 8, 10, 9]),
+    SidebarSection('Inventory', [2, 3, 4, 5, 6, 13, 17]),
+    SidebarSection('Finance', [11, 12, 14, 15, 19]),
+    SidebarSection('System', [16, 18]),
   ];
 
   /// Cashier screen groups. Indices into [cashierLabels].
   static const cashierSections = <SidebarSection>[
     SidebarSection('Dashboard', [0]),
-    SidebarSection('Sales', [1, 2, 6]), // POS, Bills, Refunds
-    SidebarSection('Inventory', [3, 4, 5]), // Inventory, GRN, Expiry
-    SidebarSection('Finance', [7, 8, 9]), // Expenses, Reload, Wastage
-    SidebarSection('Account', [10]), // Profile
+    SidebarSection('Sales', [1, 2, 6]),
+    SidebarSection('Inventory', [3, 4, 5]),
+    SidebarSection('Finance', [7, 8, 9]),
+    SidebarSection('Account', [10]),
   ];
 
-  /// True when [sections] lists every index `0..count-1` exactly once. Guards
-  /// against a screen disappearing from the sidebar (the bug where Settings was
-  /// dropped when Expiry/Expenses shifted the indices).
+  /// True when [sections] lists every index `0..count-1` exactly once.
   static bool coversEveryScreen(List<SidebarSection> sections, int count) {
     final seen = <int>[for (final s in sections) ...s.indices];
     if (seen.length != count) return false;
@@ -175,21 +165,25 @@ class AppSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final typography = context.typography;
     final sections = AppSidebar.sectionsFor(isAdmin);
 
     return Container(
       width: collapsed ? AppSizes.sidebarCollapsed : AppSizes.sidebarExpanded,
-      color: const Color(0xFF171B39),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(right: BorderSide(color: colors.border)),
+      ),
       child: Column(
         children: [
           _SidebarHeader(collapsed: collapsed),
-          Container(height: 1, color: Colors.white.withValues(alpha: 0.10)),
+          const SizedBox(height: AppSpacing.xxs),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(
-                vertical: AppSpacing.sm,
-                horizontal: AppSpacing.xs,
+              padding: EdgeInsets.symmetric(
+                vertical: AppSpacing.xs,
+                horizontal: collapsed ? AppSpacing.xs : AppSpacing.sm,
               ),
               children: [
                 for (final section in sections) ...[
@@ -197,15 +191,16 @@ class AppSidebar extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.sm,
-                        AppSpacing.xs,
+                        AppSpacing.sm,
                         AppSpacing.sm,
                         AppSpacing.xxs,
                       ),
                       child: Text(
                         section.title.toUpperCase(),
                         style: typography.overline.copyWith(
-                          color: Colors.white.withValues(alpha: 0.48),
-                          letterSpacing: 1.1,
+                          color: colors.textTertiary,
+                          letterSpacing: 1.0,
+                          fontSize: 10,
                         ),
                       ),
                     ),
@@ -221,13 +216,53 @@ class AppSidebar extends StatelessWidget {
               ],
             ),
           ),
-          Container(height: 1, color: Colors.white.withValues(alpha: 0.10)),
-          _SidebarItem(
-            label: collapsed ? 'Expand' : 'Collapse',
-            icon: collapsed ? Icons.menu : Icons.menu_open,
-            selected: false,
-            collapsed: collapsed,
-            onTap: onToggleCollapsed,
+          if (userName != null && userName!.trim().isNotEmpty) ...[
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                collapsed ? AppSpacing.xs : AppSpacing.sm,
+                AppSpacing.xs,
+                collapsed ? AppSpacing.xs : AppSpacing.sm,
+                AppSpacing.xxs,
+              ),
+              child: _SidebarUserPill(
+                name: userName!.trim(),
+                isAdmin: isAdmin,
+                collapsed: collapsed,
+              ),
+            ),
+          ],
+          Container(
+            height: 1,
+            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            color: colors.border,
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: collapsed ? AppSpacing.xs : AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            child: Column(
+              children: [
+                if (onLogout != null)
+                  _SidebarItem(
+                    label: 'Logout',
+                    icon: Icons.logout_rounded,
+                    selected: false,
+                    collapsed: collapsed,
+                    onTap: onLogout!,
+                    isDestructive: true,
+                  ),
+                _SidebarItem(
+                  label: collapsed ? 'Expand' : 'Collapse',
+                  icon: collapsed
+                      ? Icons.keyboard_double_arrow_right_rounded
+                      : Icons.keyboard_double_arrow_left_rounded,
+                  selected: false,
+                  collapsed: collapsed,
+                  onTap: onToggleCollapsed,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -242,31 +277,42 @@ class _SidebarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final typography = context.typography;
+    final shopName = context.select<SettingsProvider, String>(
+      (s) => s.settings.shopName.trim(),
+    );
+    final displayTitle = shopName.isEmpty ? 'SUPER POS' : shopName;
 
     return SizedBox(
-      height: AppSizes.topBarHeight,
+      height: AppSizes.topBarHeight + 8,
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: collapsed ? AppSpacing.sm : AppSpacing.md,
         ),
         child: Row(
+          mainAxisAlignment:
+              collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.10),
-                borderRadius: AppRadius.controlRadius,
+                color: colors.primarySoft,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: colors.primary.withValues(alpha: 0.25),
+                  width: 1.5,
+                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(
                 'assets/images/new_shop_logo.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Icon(
-                  Icons.storefront,
+                  Icons.storefront_rounded,
                   size: 20,
-                  color: Colors.white,
+                  color: colors.onPrimarySoft,
                 ),
               ),
             ),
@@ -278,13 +324,110 @@ class _SidebarHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'New Shop',
-                      style: typography.title.copyWith(color: Colors.white),
+                      displayTitle.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: typography.title.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.3,
+                        fontSize: 13.5,
+                      ),
                     ),
                     Text(
-                      'POS workspace',
+                      'Supermarket POS',
                       style: typography.caption.copyWith(
-                        color: Colors.white.withValues(alpha: 0.58),
+                        color: colors.textTertiary,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarUserPill extends StatelessWidget {
+  const _SidebarUserPill({
+    required this.name,
+    required this.isAdmin,
+    required this.collapsed,
+  });
+
+  final String name;
+  final bool isAdmin;
+  final bool collapsed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final typography = context.typography;
+    final initials = name
+        .split(' ')
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+
+    return Tooltip(
+      message: '$name (${isAdmin ? 'Admin' : 'Cashier'})',
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: collapsed ? 4 : 8,
+          vertical: 6,
+        ),
+        decoration: BoxDecoration(
+          color: colors.surfaceMuted,
+          borderRadius: AppRadius.pillRadius,
+          border: Border.all(color: colors.border),
+        ),
+        child: Row(
+          mainAxisAlignment:
+              collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.primarySoft,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                initials.isEmpty ? '?' : initials,
+                style: typography.caption.copyWith(
+                  color: colors.onPrimarySoft,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+            if (!collapsed) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: typography.bodyStrong.copyWith(
+                        fontSize: 12.5,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      isAdmin ? 'Administrator' : 'Cashier',
+                      style: typography.caption.copyWith(
+                        fontSize: 10.5,
+                        color: colors.textTertiary,
                       ),
                     ),
                   ],
@@ -305,6 +448,7 @@ class _SidebarItem extends StatefulWidget {
     required this.selected,
     required this.collapsed,
     required this.onTap,
+    this.isDestructive = false,
   });
 
   final String label;
@@ -312,6 +456,7 @@ class _SidebarItem extends StatefulWidget {
   final bool selected;
   final bool collapsed;
   final VoidCallback onTap;
+  final bool isDestructive;
 
   @override
   State<_SidebarItem> createState() => _SidebarItemState();
@@ -322,14 +467,30 @@ class _SidebarItemState extends State<_SidebarItem> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final typography = context.typography;
 
     final selected = widget.selected;
     final collapsed = widget.collapsed;
+    final destructive = widget.isDestructive;
 
-    final bg = selected ? const Color(0xFF315CF6) : Colors.transparent;
-    final fg = Colors.white.withValues(alpha: selected ? 1 : 0.72);
-    final iconColor = Colors.white.withValues(alpha: selected ? 1 : 0.62);
+    final bg = selected
+        ? colors.primary
+        : (_hovered
+            ? (destructive ? colors.dangerSoft : colors.primarySoft.withValues(alpha: 0.55))
+            : Colors.transparent);
+
+    final fg = selected
+        ? colors.onPrimary
+        : (destructive && _hovered
+            ? colors.danger
+            : (_hovered ? colors.onPrimarySoft : colors.textSecondary));
+
+    final iconColor = selected
+        ? colors.onPrimary
+        : (destructive
+            ? colors.danger
+            : (_hovered ? colors.primary : colors.primary.withValues(alpha: 0.85)));
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -341,37 +502,35 @@ class _SidebarItemState extends State<_SidebarItem> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
-          child: Container(
-            height: AppSizes.minTapTarget,
-            margin: const EdgeInsets.symmetric(
-              vertical: AppSpacing.xxs - 2,
-              horizontal: AppSpacing.xxs,
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
+            curve: AppMotion.enter,
+            height: 42,
+            margin: const EdgeInsets.symmetric(vertical: 2),
+            padding: EdgeInsets.symmetric(
+              horizontal: collapsed ? 0 : 14,
             ),
             decoration: BoxDecoration(
-              color: selected
-                  ? bg
-                  : (_hovered
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.transparent),
-              borderRadius: BorderRadius.circular(12),
+              color: bg,
+              borderRadius: AppRadius.pillRadius,
+              boxShadow: selected && !colors.isDark
+                  ? [
+                      BoxShadow(
+                        color: colors.primary.withValues(alpha: 0.28),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
             ),
             child: Row(
+              mainAxisAlignment: collapsed
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.start,
               children: [
-                AnimatedContainer(
-                  duration: AppMotion.fast,
-                  width: 3,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? const Color(0xFF42D8C6)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm - 2),
-                Icon(widget.icon, size: 20, color: iconColor),
+                Icon(widget.icon, size: 19, color: iconColor),
                 if (!collapsed) ...[
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       widget.label,
@@ -380,12 +539,13 @@ class _SidebarItemState extends State<_SidebarItem> {
                       style: (selected ? typography.bodyStrong : typography.body)
                           .copyWith(
                         color: fg,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                        fontSize: 13.5,
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.w500,
                       ),
                     ),
                   ),
-                ] else
-                  const SizedBox(width: AppSpacing.xxs),
+                ],
               ],
             ),
           ),
