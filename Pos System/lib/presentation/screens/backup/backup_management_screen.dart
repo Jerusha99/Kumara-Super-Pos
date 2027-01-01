@@ -648,13 +648,38 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
   }
 
   Widget _buildBackupHero() {
-    return const DashboardHeroPanel(
+    return DashboardHeroPanel(
       eyebrow: 'System & Recovery',
       title: 'Backup Center',
       subtitle:
           'Local snapshots beside the app, text backups for Supabase, and photo backups for Google Drive.',
       icon: Icons.cloud_done_outlined,
       badge: 'Backup',
+      leading: widget.embedded
+          ? null
+          : IconButton(
+              tooltip: 'Back to Settings',
+              onPressed: () => Navigator.of(context).maybePop(),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white.withValues(alpha: 0.18),
+                foregroundColor: Colors.white,
+              ),
+              icon: const Icon(Icons.arrow_back_rounded),
+            ),
+      actions: widget.embedded
+          ? null
+          : [
+              HeroPrimaryButton(
+                icon: Icons.arrow_back_rounded,
+                label: 'Back to Settings',
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              HeroOutlinedButton(
+                icon: Icons.refresh_rounded,
+                label: 'Refresh Backups',
+                onPressed: _isLoading ? null : _loadBackups,
+              ),
+            ],
     );
   }
 }

@@ -40,6 +40,25 @@ String spokenWelcome(String name, String shopName, {int? hour}) {
   return buffer.toString();
 }
 
+/// Returns a fresh, friendly tagline that rotates day by day so the welcome
+/// Dynamic Island feels alive and never repetitive.
+String dailyGreetingSubtitle(DateTime date) {
+  const messages = <String>[
+    'Wishing you a bright and productive day!',
+    'Fresh shelves, happy customers — let’s go!',
+    'Ready for a smooth checkout shift today.',
+    'Every small sale builds a great day!',
+    'Stay sharp and make today’s numbers shine.',
+    'Halfway through the week — keep it rolling!',
+    'Almost weekend — great energy at the till!',
+    'Weekend rush mode: fast, friendly & accurate.',
+    'Hope your day is calm, sunny, and successful.',
+    'New day, new goals — welcome back!',
+  ];
+  final dayOfYear = date.difference(DateTime(date.year, 1, 1)).inDays;
+  return messages[dayOfYear % messages.length];
+}
+
 /// Turns written text into its spoken form, left unchanged on screen.
 ///
 /// Keeps the shop's configured name unchanged when it is spoken aloud.

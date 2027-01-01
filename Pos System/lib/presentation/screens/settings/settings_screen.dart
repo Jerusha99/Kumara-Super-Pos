@@ -85,10 +85,18 @@ String _readExeFileVersion() {
 }
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, this.initialPane = 0});
+  const SettingsScreen({
+    super.key,
+    this.initialPane = 1,
+    this.onBackToDashboard,
+  });
 
   /// Pane to display first (e.g. `2` for Network / PC connection).
+  /// Defaults to `1` (Printer) while Shop settings (`0`) is hidden.
   final int initialPane;
+
+  /// Optional callback for the top "Back to dashboard" button.
+  final VoidCallback? onBackToDashboard;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -158,7 +166,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedPane = widget.initialPane;
+    _selectedPane = widget.initialPane == 0 ? 1 : widget.initialPane;
     _initializeControllers();
     _loadPrinters();
     _loadBackupReadiness();
@@ -168,7 +176,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void didUpdateWidget(covariant SettingsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialPane != oldWidget.initialPane) {
-      setState(() => _selectedPane = widget.initialPane);
+      setState(() =>
+          _selectedPane = widget.initialPane == 0 ? 1 : widget.initialPane);
     }
   }
 
@@ -434,17 +443,112 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final t = context.typography;
+    final allItems = <_SettingsNavItem>[
+      for (final section in _navSections) ...section.items,
+    ];
+
     return ColoredBox(
-      color: colors.canvas,
-      child: Row(
+      color: colors.surface,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildNav(),
-          Container(width: 1, color: colors.border),
+          // Clean minimalist header + horizontal scrollable tab bar matching
+          // the requested Settings UI design.
+          Container(
+            padding: const EdgeInsets.fromLTRB(32, 20, 32, 16),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border(bottom: BorderSide(color: colors.border)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.onBackToDashboard != null) ...[
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: widget.onBackToDashboard,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 4,
+                        horizontal: 2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_back_rounded,
+                            size: 16,
+                            color: colors.textSecondary,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Back to dashboard',
+                            style: t.body.copyWith(
+                              color: colors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                Text(
+                  'Settings',
+                  style: t.display.copyWith(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final item in allItems) _horizontalTab(item),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: _buildActivePane(),
+            child: ColoredBox(
+              color: colors.canvas,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.025),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: KeyedSubtree(
+                  key: ValueKey(_selectedPane),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: _buildActivePane(),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -452,79 +556,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  // -------------------------------------------------------------------------
-  // Grouped navigation (BUSINESS / PEOPLE / SYSTEM / HELP)
-  // -------------------------------------------------------------------------
-
-  Widget _buildNav() {
-    final colors = context.appColors;
-    final t = context.typography;
-    return Container(
-      width: 236,
-      color: colors.surface,
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var gi = 0; gi < _navSections.length; gi++) ...[
-              if (gi > 0) const SizedBox(height: AppSpacing.sm),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.sm,
-                  AppSpacing.xxs,
-                  AppSpacing.sm,
-                  AppSpacing.xxs,
-                ),
-                child: Text(
-                  _navSections[gi].label.toUpperCase(),
-                  style: t.caption.copyWith(
-                    color: colors.textTertiary,
-                    letterSpacing: 0.8,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              for (final item in _navSections[gi].items) _navItem(item),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _navItem(_SettingsNavItem item) {
+  Widget _horizontalTab(_SettingsNavItem item) {
     final colors = context.appColors;
     final t = context.typography;
     final active = _selectedPane == item.index;
-    final fg = active ? colors.onPrimarySoft : colors.textSecondary;
 
-    return GestureDetector(
-      onTap: () => setState(() => _selectedPane = item.index),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: AppMotion.base,
-        curve: AppMotion.enter,
-        height: AppSizes.minTapTarget,
-        margin: const EdgeInsets.only(bottom: AppSpacing.xxs),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: active ? colors.primarySoft : Colors.transparent,
-          borderRadius: AppRadius.controlRadius,
-        ),
-        child: Row(
-          children: [
-            Icon(item.icon, size: 18, color: fg),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                item.label,
-                style: t.bodyStrong.copyWith(color: fg),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: InkWell(
+        onTap: () => setState(() => _selectedPane = item.index),
+        borderRadius: BorderRadius.circular(9),
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.enter,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(
+            color: active ? colors.surface : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(
+              color: active ? colors.border : Colors.transparent,
             ),
-          ],
+            boxShadow: active && !colors.isDark ? colors.cardShadow : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                item.icon,
+                size: 16,
+                color: active ? colors.primary : colors.textSecondary,
+              ),
+              const SizedBox(width: 7),
+              Text(
+                item.label,
+                style: t.bodyStrong.copyWith(
+                  fontSize: 13,
+                  color: active ? colors.textPrimary : colors.textSecondary,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -532,8 +604,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildActivePane() {
     switch (_selectedPane) {
-      case 0:
-        return _buildShopSettings();
+      // Shop settings pane intentionally hidden from the UI while kept in code.
+      // case 0:
+      //   return _buildShopSettings();
       case 1:
         return _buildPrinterSettings();
       case 2:
@@ -3523,22 +3596,23 @@ class _SettingsNavItem {
 /// are split out of the old Shop tab in the restyle steps).
 const _navSections = <_SettingsNavSection>[
   _SettingsNavSection('Business', [
-    _SettingsNavItem(Icons.store, 'Shop settings', 0),
-    _SettingsNavItem(Icons.print, 'Printer', 1),
-    _SettingsNavItem(Icons.lan, 'Network', 2),
-    _SettingsNavItem(Icons.scale, 'Label scale', 9),
+    // Shop settings hidden per customer request (kept commented in code).
+    // _SettingsNavItem(Icons.store, 'Shop settings', 0),
+    _SettingsNavItem(Icons.print_outlined, 'Printer', 1),
+    _SettingsNavItem(Icons.lan_outlined, 'Network', 2),
+    _SettingsNavItem(Icons.scale_outlined, 'Label scale', 9),
   ]),
   _SettingsNavSection('People', [
-    _SettingsNavItem(Icons.people_alt, 'Users', 3),
+    _SettingsNavItem(Icons.people_outline_rounded, 'Users', 3),
   ]),
   _SettingsNavSection('System', [
-    _SettingsNavItem(Icons.backup, 'Backup', 4),
-    _SettingsNavItem(Icons.cloud, 'Cloud sync', 5),
-    _SettingsNavItem(Icons.point_of_sale, 'Cash drawer', 8),
+    _SettingsNavItem(Icons.backup_outlined, 'Backup', 4),
+    _SettingsNavItem(Icons.cloud_outlined, 'Cloud sync', 5),
+    _SettingsNavItem(Icons.point_of_sale_outlined, 'Cash drawer', 8),
     _SettingsNavItem(Icons.palette_outlined, 'Appearance', 10),
-    _SettingsNavItem(Icons.settings_suggest, 'Technical', 6),
+    _SettingsNavItem(Icons.tune_rounded, 'Technical', 6),
   ]),
   _SettingsNavSection('Help', [
-    _SettingsNavItem(Icons.info_outline, 'About', 7),
+    _SettingsNavItem(Icons.info_outline_rounded, 'About', 7),
   ]),
 ];

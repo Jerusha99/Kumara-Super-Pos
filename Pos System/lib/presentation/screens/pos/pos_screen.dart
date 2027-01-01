@@ -1610,201 +1610,11 @@ class _PosScreenState extends State<PosScreen> {
             ),
           },
           child: Scaffold(
-            appBar: _buildAppBar(),
+            backgroundColor: context.appColors.canvas,
             body: _buildBody(),
           ),
         ),
       );
-
-  PreferredSizeWidget _buildAppBar() {
-    final colors = context.appColors;
-    final shopName = context.select<SettingsProvider, String>(
-      (s) => s.settings.shopName.trim(),
-    );
-    final title = shopName.isEmpty ? 'SUPERMARKET POS' : shopName.toUpperCase();
-
-    return AppBar(
-      toolbarHeight: 56,
-      backgroundColor: colors.surface,
-      foregroundColor: colors.textPrimary,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(1),
-        child: Container(height: 1, color: colors.border),
-      ),
-      title: Row(
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: colors.primarySoft,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.shopping_basket_rounded,
-              color: colors.onPrimarySoft,
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.4,
-                fontSize: 15,
-                color: colors.textPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        _posHeaderAction(
-          tooltip: 'Toggle Full-Screen (F11)',
-          icon: _isFullScreen
-              ? Icons.fullscreen_exit_rounded
-              : Icons.fullscreen_rounded,
-          onPressed: () => unawaited(_toggleWindowFullScreen()),
-        ),
-        const SizedBox(width: 6),
-        _posHeaderAction(
-          tooltip: 'Reprint Last Bill',
-          icon: Icons.receipt_long_outlined,
-          onPressed: _reprintLastBill,
-        ),
-        const SizedBox(width: 6),
-        Consumer<SalesProvider>(
-          builder: (context, salesProvider, _) {
-            final count = salesProvider.heldBills.length;
-            return Tooltip(
-              message: 'View Held Bills',
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: _showHeldBillsDialog,
-                child: Container(
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: count > 0 ? colors.accentSoft : colors.surfaceMuted,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: count > 0
-                          ? colors.accent.withValues(alpha: 0.8)
-                          : colors.border,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.pause_circle_outline_rounded,
-                        size: 18,
-                        color: count > 0
-                            ? colors.warning
-                            : colors.textSecondary,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        count > 0 ? 'Held ($count)' : 'Held',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: count > 0
-                              ? colors.textPrimary
-                              : colors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-        const SizedBox(width: 10),
-        Consumer<AuthProvider>(
-          builder: (context, auth, _) {
-            final name = auth.currentUser?.fullName ?? 'Cashier';
-            final initials = name
-                .split(' ')
-                .where((w) => w.isNotEmpty)
-                .take(2)
-                .map((w) => w[0].toUpperCase())
-                .join();
-            return Padding(
-              padding: const EdgeInsets.only(right: 14),
-              child: Container(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: colors.surfaceMuted,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: colors.border),
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 12,
-                      backgroundColor: colors.primarySoft,
-                      child: Text(
-                        initials.isEmpty ? 'C' : initials,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: colors.onPrimarySoft,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      name,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _posHeaderAction({
-    required String tooltip,
-    required IconData icon,
-    required VoidCallback onPressed,
-  }) {
-    final colors = context.appColors;
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onPressed,
-        child: Container(
-          width: 36,
-          height: 36,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: colors.surfaceMuted,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: colors.border),
-          ),
-          child: Icon(icon, size: 19, color: colors.textSecondary),
-        ),
-      ),
-    );
-  }
 
   Widget _buildBody() {
     final responsive = context.responsive;
@@ -2214,6 +2024,80 @@ class _PosScreenState extends State<PosScreen> {
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(width: 8),
+              Tooltip(
+                message: 'Reprint Last Bill',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: _reprintLastBill,
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: colors.border),
+                      boxShadow: colors.cardShadow,
+                    ),
+                    child: Icon(
+                      Icons.receipt_long_outlined,
+                      size: 20,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Consumer<SalesProvider>(
+                builder: (context, salesProvider, _) {
+                  final count = salesProvider.heldBills.length;
+                  return Tooltip(
+                    message: 'View Held Bills',
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: _showHeldBillsDialog,
+                      child: Container(
+                        height: 46,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: count > 0 ? colors.accentSoft : colors.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: count > 0
+                                ? colors.accent.withValues(alpha: 0.9)
+                                : colors.border,
+                          ),
+                          boxShadow: colors.cardShadow,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.pause_circle_outline_rounded,
+                              size: 19,
+                              color: count > 0
+                                  ? colors.warning
+                                  : colors.textSecondary,
+                            ),
+                            if (count > 0) ...[
+                              const SizedBox(width: 6),
+                              Text(
+                                '$count',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ],
           ),

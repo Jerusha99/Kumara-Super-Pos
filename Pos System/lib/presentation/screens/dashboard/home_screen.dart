@@ -206,62 +206,148 @@ class _HomeScreenState extends State<HomeScreen>
         Timer(const Duration(milliseconds: 600), _removeGreetingEntry);
   }
 
-  /// Launch greeting banner: a soft, non-interactive card that floats above
-  /// the shell. It addresses the signed-in person by name.
+  /// Launch greeting: sleek Dynamic Island capsule that arrives like a
+  /// falling water drop, expands smoothly with a day-by-day friendly message,
+  /// and retracts cleanly away.
   Widget _buildGreetingBanner() {
-    final colors = context.appColors;
     final user = context.read<AuthProvider>().currentUser;
     final now = DateTime.now();
     final greeting = greetingWithName(_displayName(user), hour: now.hour);
+    final dailyNote = dailyGreetingSubtitle(now);
 
     return IgnorePointer(
       child: Align(
         alignment: Alignment.topCenter,
-        child: AnimatedPadding(
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.only(top: _greetingVisible ? 92 : 64),
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeOutCubic,
-            opacity: _greetingVisible ? 1 : 0,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 32,
-                vertical: 18,
-              ),
-              decoration: BoxDecoration(
-                color: colors.primary,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.primary.withValues(alpha: 0.28),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    greeting,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: AnimatedSlide(
+            duration: const Duration(milliseconds: 520),
+            curve: _greetingVisible ? Curves.easeOutBack : Curves.easeInBack,
+            offset: _greetingVisible ? Offset.zero : const Offset(0, -1.6),
+            child: AnimatedScale(
+              duration: const Duration(milliseconds: 480),
+              curve: _greetingVisible ? Curves.easeOutBack : Curves.easeInCubic,
+              scale: _greetingVisible ? 1.0 : 0.35,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 340),
+                curve: Curves.easeOut,
+                opacity: _greetingVisible ? 1 : 0,
+                child: Material(
+                  color: Colors.transparent,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 480),
+                    curve: Curves.easeOutCubic,
+                    constraints: BoxConstraints(
+                      minWidth: _greetingVisible ? 320 : 52,
+                      maxWidth: 480,
+                    ),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: _greetingVisible ? 20 : 12,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF101915),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: const Color(0xFF0A9D3F).withValues(alpha: 0.45),
+                        width: 1.2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.28),
+                          blurRadius: 28,
+                          offset: const Offset(0, 14),
+                        ),
+                        BoxShadow(
+                          color: const Color(0xFF0A9D3F).withValues(alpha: 0.22),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Glowing water-drop emerald indicator dot
+                        Container(
+                          width: 36,
+                          height: 36,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF34C76A), Color(0xFF0A9D3F)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF34C76A)
+                                    .withValues(alpha: 0.45),
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.water_drop_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                greeting,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                dailyNote,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.72),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '${now.day}/${now.month}',
+                            style: const TextStyle(
+                              color: Color(0xFF8BE4A8),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _headerDate(now),
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.92),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -500,7 +586,10 @@ class _HomeScreenState extends State<HomeScreen>
         const RepackScreen(),
         const ReloadCardScreen(),
         const ReportsScreen(),
-        SettingsScreen(initialPane: _settingsInitialPane),
+        SettingsScreen(
+          initialPane: _settingsInitialPane,
+          onBackToDashboard: () => _handleNavigation(0),
+        ),
         const ShoppingBagScreen(),
         const ActivityLogScreen(),
         const DaySalesScreen(),

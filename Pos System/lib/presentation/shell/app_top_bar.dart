@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../../data/models/product_batch.dart';
 import '../components/app_card.dart';
@@ -96,6 +97,8 @@ class _AppTopBarState extends State<AppTopBar> {
           const SizedBox(width: AppSpacing.sm),
           const _TopBarClock(),
           const SizedBox(width: AppSpacing.xs),
+          const _FullscreenButton(),
+          const SizedBox(width: AppSpacing.xs),
           _AlertsBell(
             onOpenInventory: widget.onOpenInventory,
             expiringCount: _expiring?.length ?? 0,
@@ -188,6 +191,69 @@ class _TopBarClockState extends State<_TopBarClock> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Fullscreen toggle button (next to live Date & Time)
+// ---------------------------------------------------------------------------
+
+class _FullscreenButton extends StatefulWidget {
+  const _FullscreenButton();
+
+  @override
+  State<_FullscreenButton> createState() => _FullscreenButtonState();
+}
+
+class _FullscreenButtonState extends State<_FullscreenButton> {
+  bool _isFull = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncState();
+  }
+
+  Future<void> _syncState() async {
+    try {
+      final full = await windowManager.isFullScreen();
+      if (mounted) setState(() => _isFull = full);
+    } catch (_) {}
+  }
+
+  Future<void> _toggle() async {
+    try {
+      final next = !(await windowManager.isFullScreen());
+      await windowManager.setFullScreen(next);
+      if (mounted) setState(() => _isFull = next);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Tooltip(
+      message: _isFull ? 'Exit Full-Screen (F11)' : 'Full-Screen (F11)',
+      child: InkWell(
+        borderRadius: AppRadius.pillRadius,
+        onTap: _toggle,
+        child: Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: colors.surfaceMuted,
+            shape: BoxShape.circle,
+            border: Border.all(color: colors.border),
+          ),
+          child: Icon(
+            _isFull ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+            size: 19,
+            color: colors.textSecondary,
+          ),
+        ),
       ),
     );
   }

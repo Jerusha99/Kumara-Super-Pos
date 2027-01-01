@@ -488,6 +488,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildHeader() {
+    final colors = context.appColors;
     final t = context.typography;
     final settings = context.watch<SettingsProvider>().settings;
     final now = DateTime.now();
@@ -500,11 +501,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(greetingForHour(now.hour), style: t.h2),
-              const SizedBox(height: AppSpacing.xxs),
               Text(
-                shopName.isEmpty ? 'New Shop POS' : shopName,
-                style: t.body,
+                '${greetingForHour(now.hour)} — ${shopName.isEmpty ? 'Supermarket POS' : shopName}',
+                style: t.h1.copyWith(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                  color: colors.textPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 3),
+              Text(
+                dailyGreetingSubtitle(now),
+                style: t.body.copyWith(color: colors.textSecondary),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -639,102 +652,126 @@ class _DashboardScreenState extends State<DashboardScreen> {
               previous: _prevPl.d('expenseTotal'),
             );
 
-            final cards = <Widget>[
-              KpiCard(
-                label: 'Revenue',
-                value: AppMoney.format(current.revenue),
-                icon: Icons.payments_outlined,
-                tone: StatusTone.primary,
-                trend: AppMoney.trend(
-                  current: current.revenue,
-                  previous: prev.revenue,
-                ),
-                trendCaption: 'vs previous period',
-                secondary: Text(
-                  '${AppMoney.integer(current.transactions)} bills',
-                  style: t.caption,
-                ),
-                sparkline: _Sparkline(values: _dailyTotals(sales)),
+            return Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: context.appColors.surface,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: context.appColors.border),
+                boxShadow: context.appColors.cardShadow,
               ),
-              KpiCard(
-                label: 'Net profit',
-                value: AppMoney.format(netProfit),
-                icon: Icons.trending_up,
-                tone: netProfit >= 0 ? StatusTone.success : StatusTone.danger,
-                trend: netTrend,
-                trendCaption: 'vs previous period',
-                secondary: Text(
-                  '${AppMoney.percent(grossMarginPct / 100)} gross margin',
-                  style: t.caption,
-                ),
-              ),
-              KpiCard(
-                label: 'Bills',
-                value: AppMoney.integer(current.transactions),
-                icon: Icons.receipt_long_outlined,
-                tone: StatusTone.neutral,
-                trend: AppMoney.trend(
-                  current: current.transactions,
-                  previous: prev.transactions,
-                ),
-                trendCaption: 'vs previous period',
-              ),
-              KpiCard(
-                label: 'Items sold',
-                value: AppMoney.integer(current.items),
-                icon: Icons.shopping_basket_outlined,
-                tone: StatusTone.neutral,
-                trend: AppMoney.trend(
-                  current: current.items,
-                  previous: prev.items,
-                ),
-                trendCaption: 'vs previous period',
-              ),
-              // Expenses are money out, not takings: the swap of tone.low/high
-              // below keeps a rise in costs from reading as good news.
-              KpiCard(
-                label: 'Expenses',
-                value: AppMoney.format(expenses),
-                icon: Icons.receipt_outlined,
-                tone: expenses > 0 ? StatusTone.warning : StatusTone.neutral,
-                trend: expenseTrend,
-                trendCaption: 'vs previous period',
-                secondary: Text(
-                  expenseCount == 1
-                      ? '1 entry'
-                      : '${AppMoney.integer(expenseCount)} entries',
-                  style: t.caption,
-                ),
-              ),
-            ];
-
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth >= AppBreakpoints.kpiRowFits) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      for (var i = 0; i < cards.length; i++) ...[
-                        if (i > 0)
-                          const SizedBox(width: AppSpacing.gutter),
-                        Expanded(child: cards[i]),
-                      ],
-                    ],
-                  );
-                }
-                return Wrap(
-                  spacing: AppSpacing.gutter,
-                  runSpacing: AppSpacing.gutter,
-                  children: [
-                    for (final card in cards)
-                      SizedBox(
-                        width:
-                            (constraints.maxWidth - AppSpacing.gutter) / 2,
-                        child: card,
+                      Text(
+                        'Sales Overview',
+                        style: t.h3.copyWith(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
                       ),
-                  ],
-                );
-              },
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.appColors.primarySoft,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          _range.fullLabel,
+                          style: t.caption.copyWith(
+                            color: context.appColors.onPrimarySoft,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final pastelCards = <Widget>[
+                        _PastelOverviewTile(
+                          bg: const Color(0xFFFFF5E8),
+                          iconBg: const Color(0xFFFFE5C2),
+                          iconColor: const Color(0xFFD98A16),
+                          icon: Icons.payments_outlined,
+                          label: 'Total Revenue',
+                          value: AppMoney.format(current.revenue),
+                          sub: '${AppMoney.integer(current.transactions)} bills',
+                          trend: AppMoney.trend(
+                            current: current.revenue,
+                            previous: prev.revenue,
+                          ),
+                        ),
+                        _PastelOverviewTile(
+                          bg: const Color(0xFFF1ECFF),
+                          iconBg: const Color(0xFFE1D6FF),
+                          iconColor: const Color(0xFF7048E8),
+                          icon: Icons.trending_up_rounded,
+                          label: 'Net Profit',
+                          value: AppMoney.format(netProfit),
+                          sub:
+                              '${AppMoney.percent(grossMarginPct / 100)} gross margin',
+                          trend: netTrend,
+                        ),
+                        _PastelOverviewTile(
+                          bg: const Color(0xFFE6F8F6),
+                          iconBg: const Color(0xFFC5EFEA),
+                          iconColor: const Color(0xFF0C8F82),
+                          icon: Icons.receipt_long_outlined,
+                          label: 'Total Bills',
+                          value: AppMoney.integer(current.transactions),
+                          sub: '${AppMoney.integer(current.items)} items sold',
+                          trend: AppMoney.trend(
+                            current: current.transactions,
+                            previous: prev.transactions,
+                          ),
+                        ),
+                        _PastelOverviewTile(
+                          bg: const Color(0xFFE9F8EE),
+                          iconBg: const Color(0xFFCBEFD8),
+                          iconColor: const Color(0xFF0A9D3F),
+                          icon: Icons.receipt_outlined,
+                          label: 'Expenses',
+                          value: AppMoney.format(expenses),
+                          sub: expenseCount == 1
+                              ? '1 entry'
+                              : '${AppMoney.integer(expenseCount)} entries',
+                          trend: expenseTrend,
+                        ),
+                      ];
+
+                      if (constraints.maxWidth >= 900) {
+                        return Row(
+                          children: [
+                            for (var i = 0; i < pastelCards.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 12),
+                              Expanded(child: pastelCards[i]),
+                            ],
+                          ],
+                        );
+                      }
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          for (final tile in pastelCards)
+                            SizedBox(
+                              width: (constraints.maxWidth - 12) / 2,
+                              child: tile,
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
             );
           },
         );
@@ -2137,6 +2174,136 @@ class _OpsStat extends StatelessWidget {
                 : t.numberSm.copyWith(color: accent),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Soft pastel tinted KPI card matching the requested Sales Overview UI style.
+class _PastelOverviewTile extends StatelessWidget {
+  const _PastelOverviewTile({
+    required this.bg,
+    required this.iconBg,
+    required this.iconColor,
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.sub,
+    this.trend,
+  });
+
+  final Color bg;
+  final Color iconBg;
+  final Color iconColor;
+  final IconData icon;
+  final String label;
+  final String value;
+  final String sub;
+  final double? trend;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final t = context.typography;
+    final isDark = colors.isDark;
+    final tileBg = isDark ? colors.surfaceMuted : bg;
+    final chipBg = isDark ? iconColor.withValues(alpha: 0.22) : iconBg;
+    final up = trend != null && trend! > 0.005;
+    final down = trend != null && trend! < -0.005;
+    final trendColor = trend == null
+        ? colors.textTertiary
+        : (up ? colors.success : (down ? colors.danger : colors.textSecondary));
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: tileBg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isDark ? colors.border : iconColor.withValues(alpha: 0.14),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: chipBg,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(icon, size: 21, color: iconColor),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        style: t.numberMd.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.caption.copyWith(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(
+                trend == null
+                    ? Icons.remove_rounded
+                    : (up
+                        ? Icons.trending_up_rounded
+                        : (down
+                            ? Icons.trending_down_rounded
+                            : Icons.trending_flat_rounded)),
+                size: 14,
+                color: trendColor,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  trend == null
+                      ? 'No prior data · $sub'
+                      : '${AppMoney.signedPercent(trend!)} · $sub',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.caption.copyWith(
+                    color: trend == null ? colors.textSecondary : trendColor,
+                    fontWeight:
+                        trend == null ? FontWeight.w500 : FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
