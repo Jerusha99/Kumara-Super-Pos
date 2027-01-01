@@ -506,19 +506,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 16),
                 Container(
-                  padding: const EdgeInsets.all(4),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
                     color: colors.surfaceMuted,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: colors.border),
                   ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final item in allItems) _horizontalTab(item),
-                      ],
-                    ),
+                  child: Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      for (final item in allItems) _horizontalTab(item),
+                    ],
                   ),
                 ),
               ],
@@ -531,11 +531,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 duration: const Duration(milliseconds: 220),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
+                layoutBuilder: (currentChild, previousChildren) => Stack(
+                  alignment: Alignment.topLeft,
+                  children: [
+                    ...previousChildren,
+                    if (currentChild != null) currentChild,
+                  ],
+                ),
                 transitionBuilder: (child, animation) => FadeTransition(
                   opacity: animation,
                   child: SlideTransition(
                     position: Tween<Offset>(
-                      begin: const Offset(0, 0.025),
+                      begin: const Offset(0, 0.02),
                       end: Offset.zero,
                     ).animate(animation),
                     child: child,
@@ -543,9 +550,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 child: KeyedSubtree(
                   key: ValueKey(_selectedPane),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: _buildActivePane(),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
+                      child: _buildActivePane(),
+                    ),
                   ),
                 ),
               ),
@@ -561,42 +571,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final t = context.typography;
     final active = _selectedPane == item.index;
 
-    return Padding(
-      padding: const EdgeInsets.only(right: 4),
-      child: InkWell(
-        onTap: () => setState(() => _selectedPane = item.index),
-        borderRadius: BorderRadius.circular(9),
-        child: AnimatedContainer(
-          duration: AppMotion.fast,
-          curve: AppMotion.enter,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(
-            color: active ? colors.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
-            border: Border.all(
-              color: active ? colors.border : Colors.transparent,
+    return InkWell(
+      onTap: () => setState(() => _selectedPane = item.index),
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        curve: AppMotion.enter,
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? colors.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: active ? colors.border : Colors.transparent,
+          ),
+          boxShadow: active && !colors.isDark ? colors.cardShadow : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              item.icon,
+              size: 15,
+              color: active ? colors.primary : colors.textSecondary,
             ),
-            boxShadow: active && !colors.isDark ? colors.cardShadow : null,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                item.icon,
-                size: 16,
-                color: active ? colors.primary : colors.textSecondary,
+            const SizedBox(width: 6),
+            Text(
+              item.label,
+              style: t.bodyStrong.copyWith(
+                fontSize: 12.5,
+                color: active ? colors.textPrimary : colors.textSecondary,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
               ),
-              const SizedBox(width: 7),
-              Text(
-                item.label,
-                style: t.bodyStrong.copyWith(
-                  fontSize: 13,
-                  color: active ? colors.textPrimary : colors.textSecondary,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

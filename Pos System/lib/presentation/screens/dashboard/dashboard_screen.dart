@@ -747,7 +747,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ];
 
-                      if (constraints.maxWidth >= 900) {
+                      if (constraints.maxWidth >= 760) {
                         return Row(
                           children: [
                             for (var i = 0; i < pastelCards.length; i++) ...[

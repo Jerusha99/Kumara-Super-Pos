@@ -2025,80 +2025,6 @@ class _PosScreenState extends State<PosScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Tooltip(
-                message: 'Reprint Last Bill',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: _reprintLastBill,
-                  child: Container(
-                    width: 46,
-                    height: 46,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: colors.border),
-                      boxShadow: colors.cardShadow,
-                    ),
-                    child: Icon(
-                      Icons.receipt_long_outlined,
-                      size: 20,
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Consumer<SalesProvider>(
-                builder: (context, salesProvider, _) {
-                  final count = salesProvider.heldBills.length;
-                  return Tooltip(
-                    message: 'View Held Bills',
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: _showHeldBillsDialog,
-                      child: Container(
-                        height: 46,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: count > 0 ? colors.accentSoft : colors.surface,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: count > 0
-                                ? colors.accent.withValues(alpha: 0.9)
-                                : colors.border,
-                          ),
-                          boxShadow: colors.cardShadow,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.pause_circle_outline_rounded,
-                              size: 19,
-                              color: count > 0
-                                  ? colors.warning
-                                  : colors.textSecondary,
-                            ),
-                            if (count > 0) ...[
-                              const SizedBox(width: 6),
-                              Text(
-                                '$count',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: colors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -3517,13 +3443,87 @@ class _PosScreenState extends State<PosScreen> {
                       ),
                     ),
                     Tooltip(
+                      message: 'Reprint Last Bill',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: _reprintLastBill,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: colors.surfaceMuted,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Icon(
+                            Icons.receipt_long_outlined,
+                            size: 18,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Tooltip(
+                      message: 'View Held Bills',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: _showHeldBillsDialog,
+                        child: Container(
+                          height: 36,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: salesProvider.heldBills.isNotEmpty
+                                ? 10
+                                : 9,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: salesProvider.heldBills.isNotEmpty
+                                ? colors.accentSoft
+                                : colors.surfaceMuted,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: salesProvider.heldBills.isNotEmpty
+                                  ? colors.accent.withValues(alpha: 0.9)
+                                  : colors.border,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.pause_circle_outline_rounded,
+                                size: 18,
+                                color: salesProvider.heldBills.isNotEmpty
+                                    ? colors.warning
+                                    : colors.textSecondary,
+                              ),
+                              if (salesProvider.heldBills.isNotEmpty) ...[
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${salesProvider.heldBills.length}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: colors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Tooltip(
                       message: 'Reload history',
                       child: InkWell(
                         borderRadius: BorderRadius.circular(12),
                         onTap: _openReloadHistoryDialog,
                         child: Container(
-                          width: 38,
-                          height: 38,
+                          width: 36,
+                          height: 36,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: colors.surfaceMuted,
@@ -3532,7 +3532,7 @@ class _PosScreenState extends State<PosScreen> {
                           ),
                           child: Icon(
                             Icons.history_rounded,
-                            size: 19,
+                            size: 18,
                             color: colors.textSecondary,
                           ),
                         ),

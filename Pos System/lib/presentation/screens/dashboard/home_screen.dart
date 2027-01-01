@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -206,20 +207,23 @@ class _HomeScreenState extends State<HomeScreen>
         Timer(const Duration(milliseconds: 600), _removeGreetingEntry);
   }
 
-  /// Launch greeting: sleek Dynamic Island capsule that arrives like a
-  /// falling water drop, expands smoothly with a day-by-day friendly message,
-  /// and retracts cleanly away.
+  /// Launch greeting: sleek frosted-glass Dynamic Island that arrives like a
+  /// falling water drop, shows a warm time-based + daily rotating message, and
+  /// retracts cleanly away.
   Widget _buildGreetingBanner() {
+    final colors = context.appColors;
     final user = context.read<AuthProvider>().currentUser;
+    final shopName = context.read<SettingsProvider>().settings.shopName.trim();
     final now = DateTime.now();
     final greeting = greetingWithName(_displayName(user), hour: now.hour);
     final dailyNote = dailyGreetingSubtitle(now);
+    final systemLabel = shopName.isEmpty ? 'Supermarket POS' : shopName;
 
     return IgnorePointer(
       child: Align(
         alignment: Alignment.topCenter,
         child: Padding(
-          padding: const EdgeInsets.only(top: 10),
+          padding: const EdgeInsets.only(top: 12),
           child: AnimatedSlide(
             duration: const Duration(milliseconds: 520),
             curve: _greetingVisible ? Curves.easeOutBack : Curves.easeInBack,
@@ -234,117 +238,129 @@ class _HomeScreenState extends State<HomeScreen>
                 opacity: _greetingVisible ? 1 : 0,
                 child: Material(
                   color: Colors.transparent,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 480),
-                    curve: Curves.easeOutCubic,
-                    constraints: BoxConstraints(
-                      minWidth: _greetingVisible ? 320 : 52,
-                      maxWidth: 480,
-                    ),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: _greetingVisible ? 20 : 12,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF101915),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: const Color(0xFF0A9D3F).withValues(alpha: 0.45),
-                        width: 1.2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.28),
-                          blurRadius: 28,
-                          offset: const Offset(0, 14),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 480),
+                        curve: Curves.easeOutCubic,
+                        constraints: BoxConstraints(
+                          minWidth: _greetingVisible ? 420 : 60,
+                          maxWidth: 580,
                         ),
-                        BoxShadow(
-                          color: const Color(0xFF0A9D3F).withValues(alpha: 0.22),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: _greetingVisible ? 24 : 14,
+                          vertical: 15,
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Glowing water-drop emerald indicator dot
-                        Container(
-                          width: 36,
-                          height: 36,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF34C76A), Color(0xFF0A9D3F)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                        decoration: BoxDecoration(
+                          color: (colors.isDark
+                                  ? const Color(0xFF14241C)
+                                  : Colors.white)
+                              .withValues(alpha: colors.isDark ? 0.78 : 0.76),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: colors.primary.withValues(alpha: 0.38),
+                            width: 1.4,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: colors.primary.withValues(alpha: 0.16),
+                              blurRadius: 28,
+                              offset: const Offset(0, 12),
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF34C76A)
-                                    .withValues(alpha: 0.45),
-                                blurRadius: 10,
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.water_drop_rounded,
-                            color: Colors.white,
-                            size: 18,
-                          ),
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.10),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                greeting,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.2,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Glowing water-drop emerald indicator badge
+                            Container(
+                              width: 44,
+                              height: 44,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    colors.primary,
+                                    const Color(0xFF34C76A),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: colors.primary.withValues(alpha: 0.38),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 1),
-                              Text(
-                                dailyNote,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              child: const Icon(
+                                Icons.water_drop_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Flexible(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '$greeting — Welcome to $systemLabel',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: colors.textPrimary,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    dailyNote,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: colors.textSecondary,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.primarySoft,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                '${now.day}/${now.month}/${now.year}',
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.72),
+                                  color: colors.onPrimarySoft,
                                   fontSize: 11.5,
-                                  fontWeight: FontWeight.w400,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.10),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            '${now.day}/${now.month}',
-                            style: const TextStyle(
-                              color: Color(0xFF8BE4A8),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

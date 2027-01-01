@@ -153,6 +153,9 @@ void main(List<String> args) async {
           await windowManager.show();
           await windowManager.focus();
           StartupLog.info('window shown');
+          // Always open the POS in fullscreen for consistent layout.
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+          await windowManager.setFullScreen(true);
         } catch (e, s) {
           StartupLog.error('window show failed', e, s);
         }
